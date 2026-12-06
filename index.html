@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4년 경험 & 증빙 아카이브</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#003876',
+                            hover: '#002855',
+                            tint: '#F0F5FA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+        }
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+        }
+        .nav-tab {
+            min-width: 92px;
+            justify-content: center;
+        }
+        @media (min-width: 640px) {
+            .nav-tab {
+                min-width: 114px;
+            }
+        }
+        .nav-tab.active {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        .nav-tab.active .tab-badge {
+            background-color: #F0F5FA;
+            color: #003876;
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Minimal Top Header -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-navy"></span>
+                <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900">나의 대학 4년 기록장</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Sample Demo Loader Button -->
+                <button type="button" onclick="loadSampleDemoData()" class="hidden sm:inline-flex items-center px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-brand-tint hover:text-brand-navy hover:border-brand-navy/30 text-xs font-semibold text-slate-600 transition cursor-pointer shrink-0">
+                    예시 데이터 채우기
+                </button>
+
+                <!-- 3 Main Navigation Tabs -->
+                <nav class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-xs sm:text-sm shrink-0">
+                    <button type="button" onclick="switchTab('chat')" id="tab-chat" class="nav-tab active flex items-center px-2 sm:px-3.5 py-2 rounded-lg text-slate-600 transition cursor-pointer">
+                        <span>대화 기록</span>
+                    </button>
+                    <button type="button" onclick="switchTab('vault')" id="tab-vault" class="nav-tab flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-lg text-slate-600 transition cursor-pointer">
+                        <span>상장·증빙</span>
+                        <span id="vaultCountBadge" class="tab-badge text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-500">0</span>
+                    </button>
+                    <button type="button" onclick="switchTab('archive')" id="tab-archive" class="nav-tab flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-lg text-slate-600 transition cursor-pointer">
+                        <span>경험 정리</span>
+                        <span id="expCountBadge" class="tab-badge text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-500">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==========================================
+             TAB 1: 대화 기록 (고민 상담 & 경험 조각 수집)
+             ========================================== -->
+        <section id="view-chat" class="w-full space-y-4">
+            <!-- Top Context & Action Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="chatGradeSelect" class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                        <option value="1학년">1학년</option>
+                        <option value="2학년">2학년</option>
+                        <option value="3학년" selected>3학년</option>
+                        <option value="4학년">4학년</option>
+                        <option value="휴학/기타">휴학·기타</option>
+                    </select>
+                    <select id="chatCategorySelect" class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                        <option value="팀플·프로젝트">팀플·프로젝트</option>
+                        <option value="전공·실험·학습">전공·실험·학습</option>
+                        <option value="대외활동·공모전">대외활동·공모전</option>
+                        <option value="아르바이트·인턴">아르바이트·인턴</option>
+                        <option value="고민·마음정리">고민·마음정리</option>
+                    </select>
+                    <input id="chatSearchInput" type="text" oninput="renderChatMessages()" placeholder="대화 내용 검색..."
+                        class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm w-40 sm:w-48 focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                    <button type="button" onclick="resetChatSession()" class="h-10 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl px-3 transition cursor-pointer">
+                        새 대화
+                    </button>
+                    <button type="button" onclick="loadSampleDemoData()" class="sm:hidden h-10 text-xs font-semibold text-brand-navy bg-brand-tint rounded-xl px-3 transition cursor-pointer">
+                        예시 보기
+                    </button>
+                </div>
+
+                <button type="button" id="extractExpBtn" onclick="extractExperienceFromChat()"
+                    class="h-10 px-4 rounded-xl bg-brand-tint hover:bg-blue-100/70 text-brand-navy font-semibold text-sm transition cursor-pointer flex items-center justify-center gap-2 shrink-0">
+                    <span id="extractSpinner" class="hidden w-4 h-4 border-2 border-brand-navy/30 border-t-brand-navy rounded-full animate-spin"></span>
+                    <span>지금 대화 경험 카드로 저장</span>
+                </button>
+            </div>
+
+            <!-- Chat Window -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 flex flex-col h-[64vh] min-h-[460px] shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+                <!-- Messages Area -->
+                <div id="chatMessages" class="flex-1 p-5 sm:p-6 overflow-y-auto space-y-4 chat-scroll">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Quick Prompt Suggestions -->
+                <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center gap-2 overflow-x-auto">
+                    <span class="text-xs text-slate-500 shrink-0 mr-1 font-medium">빠른 시작:</span>
+                    <button type="button" onclick="fillChatPrompt('오늘 팀플에서 의견 충돌이 있어서 힘들었는데 내가 중간에서 조율했어')" class="shrink-0 text-xs sm:text-sm px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900 transition cursor-pointer">
+                        팀플 조율 경험
+                    </button>
+                    <button type="button" onclick="fillChatPrompt('요즘 진로랑 취업 준비 때문에 너무 막막하고 불안해')" class="shrink-0 text-xs sm:text-sm px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900 transition cursor-pointer">
+                        진로·취업 고민 상담
+                    </button>
+                    <button type="button" onclick="fillChatPrompt('전공 실험이나 과제에서 문제 원인을 끝까지 찾아서 해결했어')" class="shrink-0 text-xs sm:text-sm px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900 transition cursor-pointer">
+                        문제 해결 기록
+                    </button>
+                </div>
+
+                <!-- Input Box -->
+                <form onsubmit="handleSendMessage(event)" class="p-3.5 sm:p-4 bg-white border-t border-slate-200/80 flex items-end gap-2.5">
+                    <textarea id="chatInput" rows="2" placeholder="오늘 겪은 일, 힘들었던 고민, 뿌듯했던 순간을 편하게 적어주세요 (Enter 전송 / Shift+Enter 줄바꿈)"
+                        onkeydown="handleChatKeydown(event)"
+                        class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base leading-relaxed focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition resize-none"></textarea>
+                    <button type="submit" id="sendChatBtn"
+                        class="px-5 py-3 h-[50px] rounded-xl bg-brand-navy hover:bg-brand-hover text-white text-sm sm:text-base font-semibold transition cursor-pointer shrink-0">
+                        보내기
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 2: 상장·증빙 보관함 (분실 방지용)
+             ========================================== -->
+        <section id="view-vault" class="hidden w-full space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left: Add Certificate / Proof Form (5 cols) -->
+                <form onsubmit="saveCertificate(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-slate-900">상장 · 증빙 등록</h2>
+                        <button type="button" id="autoFillCertBtn" onclick="autoFillCertificateFields()"
+                            class="text-xs sm:text-sm font-semibold text-brand-navy bg-brand-tint hover:bg-blue-100/70 px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5">
+                            <span id="certAutoSpinner" class="hidden w-3.5 h-3.5 border-2 border-brand-navy/30 border-t-brand-navy rounded-full animate-spin"></span>
+                            <span id="certAutoBtnText">AI 자동 채우기</span>
+                        </button>
+                    </div>
+
+                    <!-- Image or PDF Upload First for Effortless Auto-Fill -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1.5">1. 상장 이미지 또는 PDF 올리기 <span class="font-normal text-xs text-slate-400">(올리면 자동 인식)</span></label>
+                        <label class="flex flex-col items-center justify-center w-full py-4 px-3 border border-dashed border-slate-300 rounded-xl bg-slate-50/70 hover:bg-brand-tint/40 hover:border-brand-navy/40 transition cursor-pointer text-center">
+                            <span id="certFileLabel" class="text-sm font-medium text-slate-600">이미지(JPG/PNG)나 PDF 파일을 선택하면 자동으로 채워드려요</span>
+                            <span class="text-xs text-slate-400 mt-1">파일 없이 아래 한 줄만 적어도 자동 정리됩니다</span>
+                            <input id="certImageInput" type="file" accept="image/*,.pdf,application/pdf" onchange="handleCertFileUpload(event)" class="hidden">
+                        </label>
+                        <div id="certPreviewWrap" class="hidden mt-2.5 relative">
+                            <img id="certPreviewImg" alt="미리보기" class="w-full h-40 object-cover rounded-xl border border-slate-200">
+                            <span id="certPdfBadge" class="hidden absolute top-2 left-2 bg-brand-navy text-white text-xs font-semibold px-2.5 py-1 rounded-md shadow-xs">PDF 문서</span>
+                            <button type="button" onclick="clearCertImage()" class="absolute top-2 right-2 bg-slate-900/75 text-white text-xs px-2.5 py-1 rounded-md cursor-pointer">삭제</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1.5">상장 / 활동명 <span class="font-normal text-xs text-slate-400">(비워두면 자동 생성)</span></label>
+                        <input id="certTitle" type="text" placeholder="대충 적어도 돼요 (예: 해커톤 장려상, 토익, 봉사활동)"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-1.5">구분</label>
+                            <select id="certType" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                                <option value="상장·수상">상장·수상</option>
+                                <option value="수료증·비교과">수료증·비교과</option>
+                                <option value="자격증·어학">자격증·어학</option>
+                                <option value="장학·선발">장학·선발</option>
+                                <option value="활동확인서">활동확인서</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-1.5">취득 시기</label>
+                            <input id="certDate" type="month"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1.5">발급 기관 <span class="font-normal text-xs text-slate-400">(선택)</span></label>
+                        <input id="certIssuer" type="text" placeholder="비워두면 문맥에 맞게 자동으로 채워집니다"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-600 mb-1.5">한 줄 메모 <span class="font-normal text-xs text-slate-400">(선택)</span></label>
+                        <textarea id="certMemo" rows="2" placeholder="기억나는 키워드 한 줄만 적어도 자소서용 설명으로 다듬어 드려요"
+                            class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base leading-relaxed focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-navy hover:bg-brand-hover text-white font-semibold text-sm sm:text-base transition cursor-pointer">
+                        보관함에 바로 저장
+                    </button>
+                </form>
+
+                <!-- Right: Stored Certificates List (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 flex items-center justify-between gap-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                        <h3 class="text-base font-bold text-slate-800">보관된 증빙 목록</h3>
+                        <input id="vaultSearchInput" type="text" oninput="renderVault()" placeholder="상장명, 기관 검색..."
+                            class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm w-44 sm:w-60 focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                    </div>
+                    <div id="vaultList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 3: 경험 정리 & 취업용 파일 내보내기 (타임라인 뷰)
+             ========================================== -->
+        <section id="view-archive" class="hidden w-full space-y-5">
+            <!-- Top Filter & Export Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="filterGrade" onchange="renderArchive()" class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                        <option value="ALL">전체 학년 타임라인</option>
+                        <option value="1학년">1학년</option>
+                        <option value="2학년">2학년</option>
+                        <option value="3학년">3학년</option>
+                        <option value="4학년">4학년</option>
+                        <option value="휴학/기타">휴학·기타</option>
+                    </select>
+                    <select id="timelineSortOrder" onchange="renderArchive()" class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                        <option value="CHRONOLOGICAL">1학년 → 4학년 순</option>
+                        <option value="LATEST">최신 기록순</option>
+                    </select>
+                    <button type="button" onclick="openExpModal()" class="h-10 px-3.5 bg-slate-100 hover:bg-slate-200/70 rounded-xl text-sm font-medium text-slate-700 transition cursor-pointer">
+                        + 직접 경험 추가
+                    </button>
+                    <span id="storageUsageBadge" class="h-10 inline-flex items-center text-xs text-slate-500 px-3 rounded-xl bg-slate-50 border border-slate-200/70" title="브라우저 로컬 저장공간 사용량">
+                        저장공간 0.00MB / 5MB
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="h-10 inline-flex items-center px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-600 transition cursor-pointer">
+                        백업 불러오기
+                        <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="exportBackupJson()" class="h-10 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-600 transition cursor-pointer">
+                        전체 백업 (.json)
+                    </button>
+                    <button type="button" onclick="exportCareerMarkdown()" class="h-10 px-4 rounded-xl bg-brand-navy hover:bg-brand-hover text-white text-sm font-semibold transition cursor-pointer">
+                        취업용 경험 정리본 다운 (.md)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Experience Timeline Container -->
+            <div id="archiveList">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Manual / Edit Experience Modal -->
+    <div id="manualExpModal" onclick="if(event.target===this) closeExpModal()" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <form onsubmit="saveExperienceForm(event)" class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="expModalHeading" class="text-base font-bold text-slate-900">경험 카드 작성</h3>
+                <button type="button" onclick="closeExpModal()" class="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">닫기</button>
+            </div>
+            <input type="hidden" id="editExpId" value="">
+            <div class="grid grid-cols-3 gap-2.5">
+                <select id="manGrade" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <option value="1학년">1학년</option>
+                    <option value="2학년">2학년</option>
+                    <option value="3학년" selected>3학년</option>
+                    <option value="4학년">4학년</option>
+                    <option value="휴학/기타">휴학·기타</option>
+                </select>
+                <select id="manCategory" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <option value="팀플·프로젝트">팀플·프로젝트</option>
+                    <option value="전공·실험·학습">전공·실험·학습</option>
+                    <option value="대외활동·공모전">대외활동·공모전</option>
+                    <option value="아르바이트·인턴">아르바이트·인턴</option>
+                    <option value="고민·마음정리">고민·마음정리</option>
+                </select>
+                <input id="manDate" type="date" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">연결할 상장 · 증빙 <span class="font-normal text-slate-400">(선택)</span></label>
+                <select id="manLinkedCert" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700">
+                    <option value="">연결된 증빙 없음</option>
+                </select>
+            </div>
+            <input id="manTitle" type="text" required placeholder="경험 제목 (예: 전공 캡스톤 팀장으로서 일정 지연 해결)"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base">
+            <textarea id="manSituation" rows="2" placeholder="상황 (S): 어떤 배경과 문제가 있었나요?"
+                class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm leading-relaxed resize-none"></textarea>
+            <textarea id="manAction" rows="2" placeholder="행동 (A): 내가 구체적으로 어떤 해결 행동을 했나요?"
+                class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm leading-relaxed resize-none"></textarea>
+            <textarea id="manResult" rows="2" placeholder="결과 및 배운 점 (R): 어떤 변화와 인사이트를 얻었나요?"
+                class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm leading-relaxed resize-none"></textarea>
+            <input id="manSkills" type="text" placeholder="역량 키워드 (쉼표로 구분: 문제해결, 협업, 데이터분석)"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeExpModal()" class="px-4 py-2.5 rounded-xl text-sm text-slate-500 hover:bg-slate-100 cursor-pointer">취소</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-navy text-white text-sm font-semibold cursor-pointer">저장하기</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Edit Certificate Modal -->
+    <div id="editCertModal" onclick="if(event.target===this) closeEditCertModal()" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <form onsubmit="saveEditedCertificate(event)" class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">상장 · 증빙 수정</h3>
+                <button type="button" onclick="closeEditCertModal()" class="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">닫기</button>
+            </div>
+            <input type="hidden" id="editCertId" value="">
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">상장 / 활동명</label>
+                <input id="editCertTitle" type="text" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">구분</label>
+                    <select id="editCertType" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <option value="상장·수상">상장·수상</option>
+                        <option value="수료증·비교과">수료증·비교과</option>
+                        <option value="자격증·어학">자격증·어학</option>
+                        <option value="장학·선발">장학·선발</option>
+                        <option value="활동확인서">활동확인서</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">취득 시기</label>
+                    <input id="editCertDate" type="month" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">발급 기관</label>
+                <input id="editCertIssuer" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">메모</label>
+                <textarea id="editCertMemo" rows="3" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm leading-relaxed resize-none"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeEditCertModal()" class="px-4 py-2.5 rounded-xl text-sm text-slate-500 hover:bg-slate-100 cursor-pointer">취소</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-navy text-white text-sm font-semibold cursor-pointer">수정 완료</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Cover Letter 500-char Draft Modal -->
+    <div id="coverLetterModal" onclick="if(event.target===this) closeCoverLetterModal()" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">자기소개서 초안 (약 500자)</h3>
+                    <p id="coverLetterSub" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeCoverLetterModal()" class="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">닫기</button>
+            </div>
+            <div class="relative">
+                <textarea id="coverLetterOutput" rows="9"
+                    class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base leading-relaxed text-slate-800 resize-none"></textarea>
+                <span id="coverLetterCount" class="block text-right text-xs text-slate-400 mt-1">0자 (공백 포함)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" id="regenCoverBtn" onclick="regenerateCoverLetter()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-sm font-medium text-slate-700 cursor-pointer">
+                    다시 다듬기
+                </button>
+                <button type="button" onclick="copyCoverLetter()" class="px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-hover text-white text-sm font-semibold cursor-pointer">
+                    초안 복사하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interview Questions Modal -->
+    <div id="interviewModal" onclick="if(event.target===this) closeInterviewModal()" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-xl border border-slate-200 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">면접 예상 질문 & 답변 포인트</h3>
+                    <p id="interviewSub" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeInterviewModal()" class="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">닫기</button>
+            </div>
+            <div id="interviewQuestionsList" class="space-y-3">
+                <!-- Rendered via JS -->
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" onclick="regenerateInterviewQuestions()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-sm font-medium text-slate-700 cursor-pointer">
+                    다른 질문 뽑기
+                </button>
+                <button type="button" onclick="copyInterviewQuestions()" class="px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-hover text-white text-sm font-semibold cursor-pointer">
+                    질문·포인트 복사
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image / PDF Lightbox Modal -->
+    <div id="imageModal" onclick="closeImageModal()" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 cursor-pointer">
+        <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center">
+            <img id="modalFullImage" alt="증빙 원본" class="max-w-full max-h-[82vh] rounded-xl shadow-2xl bg-white">
+            <div id="modalPdfActions" class="hidden mt-3 flex items-center gap-3">
+                <a id="modalPdfDownloadLink" href="#" download="증빙문서.pdf" class="px-4 py-2 rounded-xl bg-white text-slate-900 text-sm font-semibold shadow-md hover:bg-slate-100 transition">
+                    원본 PDF 다운로드
+                </a>
+                <button type="button" onclick="closeImageModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-700 transition cursor-pointer">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-3 pointer-events-none transition-all duration-200">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg" id="toastMsg">
+            저장되었습니다
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            CHAT: 'dku_career_chat_v1',
+            EXPERIENCES: 'dku_career_exp_v1',
+            CERTIFICATES: 'dku_career_cert_v1'
+        };
+
+        let chatHistory = [];
+        let experiences = [];
+        let certificates = [];
+        let pendingCertImageDataUrl = '';
+        let pendingCertPdfDataUrl = '';
+        let pendingCertFileType = 'image';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+            if (chatHistory.length === 0) {
+                initWelcomeChat();
+            } else {
+                renderChatMessages();
+            }
+            renderVault();
+            renderArchive();
+            updateBadges();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeExpModal();
+                    closeEditCertModal();
+                    closeCoverLetterModal();
+                    closeInterviewModal();
+                    closeImageModal();
+                }
+            });
+        });
+
+        function loadAllData() {
+            try {
+                chatHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT) || '[]');
+                experiences = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPERIENCES) || '[]');
+                certificates = JSON.parse(localStorage.getItem(STORAGE_KEYS.CERTIFICATES) || '[]');
+            } catch (e) {
+                chatHistory = [];
+                experiences = [];
+                certificates = [];
+            }
+        }
+
+        function persistData() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(chatHistory));
+                localStorage.setItem(STORAGE_KEYS.EXPERIENCES, JSON.stringify(experiences));
+                localStorage.setItem(STORAGE_KEYS.CERTIFICATES, JSON.stringify(certificates));
+            } catch (e) {
+                showToast('저장 공간이 부족합니다. 백업 파일로 내보내주세요.');
+            }
+            updateBadges();
+        }
+
+        function updateBadges() {
+            document.getElementById('vaultCountBadge').textContent = certificates.length;
+            document.getElementById('expCountBadge').textContent = experiences.length;
+            updateStorageUsage();
+        }
+
+        function updateStorageUsage() {
+            const badge = document.getElementById('storageUsageBadge');
+            if (!badge) return;
+            try {
+                let totalBytes = 0;
+                Object.values(STORAGE_KEYS).forEach(k => {
+                    const val = localStorage.getItem(k) || '';
+                    totalBytes += val.length * 2;
+                });
+                const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+                badge.textContent = `저장공간 ${mb}MB / 5MB`;
+                badge.classList.toggle('text-amber-600', parseFloat(mb) > 3.8);
+                badge.classList.toggle('border-amber-300', parseFloat(mb) > 3.8);
+            } catch (e) {}
+        }
+
+        function switchTab(tabName) {
+            ['chat', 'vault', 'archive'].forEach(name => {
+                document.getElementById(`view-${name}`).classList.toggle('hidden', name !== tabName);
+                document.getElementById(`tab-${name}`).classList.toggle('active', name === tabName);
+            });
+            if (tabName === 'archive') renderArchive();
+            if (tabName === 'vault') renderVault();
+        }
+
+        // ==========================================
+        // SAMPLE DEMO DATA LOADER (For Quick Preview)
+        // ==========================================
+        function createSampleCertificateSvg(title, issuer, dateStr, awardLabel) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+                <rect width="800" height="520" fill="#F8FAFC"/>
+                <rect x="28" y="28" width="744" height="464" rx="16" fill="#FFFFFF" stroke="#003876" stroke-width="4"/>
+                <rect x="42" y="42" width="716" height="436" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="400" y="110" font-family="sans-serif" font-size="22" font-weight="bold" fill="#003876" text-anchor="middle" letter-spacing="4">${escapeHtml(awardLabel)}</text>
+                <text x="400" y="190" font-family="sans-serif" font-size="30" font-weight="bold" fill="#0F172A" text-anchor="middle">${escapeHtml(title)}</text>
+                <text x="400" y="255" font-family="sans-serif" font-size="18" fill="#475569" text-anchor="middle">위 학생은 성실한 탐구와 우수한 프로젝트 수행으로</text>
+                <text x="400" y="285" font-family="sans-serif" font-size="18" fill="#475569" text-anchor="middle">탁월한 성과를 거두었기에 이 증서를 수여합니다.</text>
+                <text x="400" y="365" font-family="sans-serif" font-size="17" fill="#64748B" text-anchor="middle">${escapeHtml(dateStr)}</text>
+                <text x="400" y="425" font-family="sans-serif" font-size="24" font-weight="bold" fill="#003876" text-anchor="middle">${escapeHtml(issuer)}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function loadSampleDemoData() {
+            const sampleCert1Id = 'cert-sample-1';
+            const sampleCert2Id = 'cert-sample-2';
+
+            const sampleCerts = [
+                {
+                    id: sampleCert1Id,
+                    title: 'CTL Membership 역량 공모전 우수상',
+                    type: '상장·수상',
+                    date: '2026-12',
+                    issuer: '단국대학교 미래교육혁신원',
+                    memo: '대학생의 4년간 경험과 증빙 분실 문제를 해결하는 AX 기록 웹앱 기획 및 프로토타입 구현으로 수상.',
+                    fileType: 'image',
+                    image: createSampleCertificateSvg('CTL Membership 역량 공모전 우수상', '단국대학교 미래교육혁신원', '2026년 12월', '상   장'),
+                    pdfData: ''
+                },
+                {
+                    id: sampleCert2Id,
+                    title: '학부 연구생 및 전공 실험 심화 과정 수료증',
+                    type: '수료증·비교과',
+                    date: '2026-08',
+                    issuer: '단국대학교 공과대학',
+                    memo: '하계 방학 기간 공정 데이터 분석 및 실험 오차 원인 추적 실습 과정 80시간 이수 완료.',
+                    fileType: 'image',
+                    image: createSampleCertificateSvg('전공 실험 심화 과정 수료증', '단국대학교 공과대학', '2026년 8월', '수 료 증'),
+                    pdfData: ''
+                }
+            ];
+
+            const sampleExps = [
+                {
+                    id: 'exp-sample-1',
+                    grade: '1학년',
+                    category: '팀플·프로젝트',
+                    date: '2023-11-15',
+                    title: '교양 팀프로젝트 일정 지연 해결 및 발표 구조화',
+                    situation: '1학년 첫 팀플에서 각자 자료조사 범위가 겹치고 마감 이틀 전까지 발표 대본이 취합되지 않는 문제가 발생함.',
+                    action: '공유 문서에 역할별 체크리스트와 마감 기준 시간을 표로 정리하고, 팀원별 핵심 한 줄 요약을 먼저 취합해 발표 흐름을 재구성함.',
+                    result: '발표 리허설 시간을 확보해 감점 없이 A+ 성적을 받았고, 협업 시 초기 기준 합의의 중요성을 체감함.',
+                    skills: ['협업조율', '일정관리', '구조화'],
+                    linkedCertId: ''
+                },
+                {
+                    id: 'exp-sample-2',
+                    grade: '2학년',
+                    category: '전공·실험·학습',
+                    date: '2024-10-22',
+                    title: '전공 실험 데이터 편차 원인 분석 및 체크리스트 제작',
+                    situation: '반복 실험에서 측정값 편차가 크게 발생해 결과 보고서 고찰의 신뢰도가 떨어지는 난관을 겪음.',
+                    action: '측정 환경 변수(온도·장비 예열 시간·시료 전처리 순서)를 단계별로 분리해 대조 실험을 진행하고 오차 원인을 특정함.',
+                    result: '실험 오차율을 절반 이하로 줄였으며, 조원들과 공유하는 사전 점검 체크리스트를 만들어 후속 실험 시간을 30% 단축함.',
+                    skills: ['문제해결', '데이터분석', '원인추적'],
+                    linkedCertId: ''
+                },
+                {
+                    id: 'exp-sample-3',
+                    grade: '3학년',
+                    category: '대외활동·공모전',
+                    date: '2026-08-20',
+                    title: '하계 학부 연구 참여 및 공정 데이터 패턴 분석',
+                    situation: '방학 중 연구실 인턴십에 참여하며 방대한 실험 로그 속에서 이상 징후 패턴을 빠르게 찾아야 하는 과제를 맡음.',
+                    action: '수작업으로 확인하던 로그를 조건별로 분류하는 요약 시트를 설계하고, 교수님·대학원생 멘토에게 주간 단위로 인사이트를 보고함.',
+                    result: '수료증 취득과 함께 데이터 기반 의사결정 기준을 익혔고, 이후 취업 희망 직무 방향을 구체화하는 계기가 됨.',
+                    skills: ['데이터정리', '자기주도성', '직무탐색'],
+                    linkedCertId: sampleCert2Id
+                },
+                {
+                    id: 'exp-sample-4',
+                    grade: '4학년',
+                    category: '대외활동·공모전',
+                    date: '2026-12-06',
+                    title: '대학생 경험·증빙 자동 정리 AX 웹 애플리케이션 개발',
+                    situation: '취업 준비 과정에서 지난 학기 상장과 활동 기록이 흩어져 자소서 소재 정리가 막막한 실제 문제를 해결하고자 함.',
+                    action: '대화형 경험 기록, 상장 이미지·PDF 자동 인식, 1~4학년 타임라인 및 자소서·면접 질문 변환 기능을 단일 웹앱으로 구현함.',
+                    result: '공모전 출품 및 실제 포트폴리오 아카이브로 활용하며 사용자 관점의 문제 정의부터 구현까지 완주함.',
+                    skills: ['AX기획', '서비스구현', '사용자중심'],
+                    linkedCertId: sampleCert1Id
+                }
+            ];
+
+            const now = new Date();
+            const sampleChat = [
+                {
+                    role: 'user',
+                    text: '3학년 되니까 그동안 한 활동이랑 상장을 어디에 뒀는지 헷갈려서 취업 준비가 너무 막막해.',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                },
+                {
+                    role: 'assistant',
+                    text: '막상 서류를 쓰려고 하면 지난 학기 기억과 상장 파일을 한꺼번에 모으는 게 가장 막막하죠. 지금까지 작게라도 기록해 둔 활동들을 하나씩 꺼내보면 분명 훌륭한 재료가 될 거예요.\n가장 먼저 정리해 두고 싶은 활동이나 수상 경험이 있다면 편하게 이야기해 줄래?',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                },
+                {
+                    role: 'user',
+                    text: '이번에 교내 공모전에서 대학생 경험 정리 웹앱을 직접 만들어서 상을 받았어!',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                },
+                {
+                    role: 'assistant',
+                    text: '본인이 직접 겪은 불편함을 해결하는 서비스로 수상까지 이어졌다니 정말 값진 경험이에요! 취업 면접에서도 설득력이 아주 높은 스토리예요.\n상장·증빙 탭에 상장 파일을 올려두면 경험 카드와 바로 연결해 둘 수 있어요.',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                }
+            ];
+
+            certificates = sampleCerts;
+            experiences = sampleExps;
+            chatHistory = sampleChat;
+
+            persistData();
+            renderChatMessages();
+            renderVault();
+            renderArchive();
+            switchTab('archive');
+            showToast('예시 데이터(1~4학년 타임라인·상장 2건·대화)를 채웠습니다');
+        }
+
+        // ==========================================
+        // 3. CERTIFICATE / PROOF VAULT (IMAGE & PDF)
+        // ==========================================
+        let pendingCertFileName = '';
+        let pendingExtractedPdfText = '';
+
+        async function handleCertFileUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            pendingCertFileName = file.name.replace(/\.[^/.]+$/, '');
+            pendingExtractedPdfText = '';
+
+            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                pendingCertFileType = 'pdf';
+                document.getElementById('certFileLabel').textContent = `PDF 변환 중: ${file.name}`;
+
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    if (file.size <= 1.5 * 1024 * 1024) {
+                        const pdfReader = new FileReader();
+                        pdfReader.onload = (ev) => { pendingCertPdfDataUrl = ev.target.result; };
+                        pdfReader.readAsDataURL(file);
+                    } else {
+                        pendingCertPdfDataUrl = '';
+                    }
+
+                    if (window.pdfjsLib) {
+                        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                        const page = await pdf.getPage(1);
+
+                        try {
+                            const textContent = await page.getTextContent();
+                            pendingExtractedPdfText = textContent.items.map(item => item.str).join(' ').trim();
+                        } catch (te) {}
+
+                        const viewport = page.getViewport({ scale: 1.5 });
+                        const canvas = document.createElement('canvas');
+                        const maxW = 950;
+                        const scaleRatio = viewport.width > maxW ? maxW / viewport.width : 1;
+                        const scaledViewport = page.getViewport({ scale: 1.5 * scaleRatio });
+                        canvas.width = scaledViewport.width;
+                        canvas.height = scaledViewport.height;
+                        const ctx = canvas.getContext('2d');
+                        await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
+
+                        pendingCertImageDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        document.getElementById('certPreviewImg').src = pendingCertImageDataUrl;
+                        document.getElementById('certPreviewWrap').classList.remove('hidden');
+                        document.getElementById('certPdfBadge').classList.remove('hidden');
+                        document.getElementById('certFileLabel').textContent = file.name;
+
+                        await autoFillCertificateFields(true);
+                    } else {
+                        throw new Error('PDF.js unavailable');
+                    }
+                } catch (err) {
+                    pendingCertImageDataUrl = createPdfPlaceholderDataUrl(file.name);
+                    document.getElementById('certPreviewImg').src = pendingCertImageDataUrl;
+                    document.getElementById('certPreviewWrap').classList.remove('hidden');
+                    document.getElementById('certPdfBadge').classList.remove('hidden');
+                    document.getElementById('certFileLabel').textContent = file.name;
+                    await autoFillCertificateFields(true);
+                }
+                return;
+            }
+
+            pendingCertFileType = 'image';
+            pendingCertPdfDataUrl = '';
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = async function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 900;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    pendingCertImageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('certPreviewImg').src = pendingCertImageDataUrl;
+                    document.getElementById('certPreviewWrap').classList.remove('hidden');
+                    document.getElementById('certPdfBadge').classList.add('hidden');
+                    document.getElementById('certFileLabel').textContent = file.name;
+
+                    await autoFillCertificateFields(true);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function createPdfPlaceholderDataUrl(filename) {
+            const safeName = escapeHtml(filename.slice(0, 28));
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">
+                <rect width="600" height="320" fill="#F0F5FA"/>
+                <rect x="245" y="75" width="110" height="130" rx="12" fill="#003876"/>
+                <text x="300" y="150" font-family="sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">PDF</text>
+                <text x="300" y="242" font-family="sans-serif" font-size="18" fill="#334155" text-anchor="middle">${safeName}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function clearCertImage() {
+            pendingCertImageDataUrl = '';
+            pendingCertPdfDataUrl = '';
+            pendingCertFileName = '';
+            pendingExtractedPdfText = '';
+            pendingCertFileType = 'image';
+            document.getElementById('certImageInput').value = '';
+            document.getElementById('certPreviewWrap').classList.add('hidden');
+            document.getElementById('certPdfBadge').classList.add('hidden');
+            document.getElementById('certFileLabel').textContent = '이미지(JPG/PNG)나 PDF 파일을 선택하면 자동으로 채워드려요';
+        }
+
+        async function autoFillCertificateFields(isFromFileUpload = false) {
+            const currentTitle = document.getElementById('certTitle').value.trim();
+            const currentIssuer = document.getElementById('certIssuer').value.trim();
+            const currentMemo = document.getElementById('certMemo').value.trim();
+            const currentDate = document.getElementById('certDate').value;
+
+            if (!pendingCertImageDataUrl && !currentTitle && !currentMemo && !pendingCertFileName) {
+                if (!isFromFileUpload) {
+                    showToast('이미지·PDF를 올리거나 활동명·메모에 한 줄만 먼저 적어주세요');
+                }
+                return;
+            }
+
+            const btn = document.getElementById('autoFillCertBtn');
+            const spinner = document.getElementById('certAutoSpinner');
+            const btnText = document.getElementById('certAutoBtnText');
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            btnText.textContent = '인식 중...';
+
+            const systemPrompt = `대학생이 상장, 수료증, 자격증, 활동 내역(이미지 또는 PDF)을 번거롭게 타이핑하지 않도록 파일이나 짧은 단서만으로 빈칸을 깔끔하게 자동 완성해 주는 도우미입니다.
+규칙:
+1. 첨부된 이미지(또는 PDF 첫 페이지 렌더링 이미지)와 추출된 텍스트 속 상장명, 수여기관, 발급년월, 수상내용을 정확히 읽어 채우세요.
+2. 파일이 없거나 일부 정보가 보이지 않으면, 사용자가 적은 짧은 제목·메모·파일명을 바탕으로 자연스럽고 단정한 한국어 항목으로 보완하세요.
+3. type은 반드시 ["상장·수상", "수료증·비교과", "자격증·어학", "장학·선발", "활동확인서"] 중 하나를 고르세요.
+4. date는 "YYYY-MM" 형식(예: "2026-11")으로 반환하고, 알 수 없으면 이번 달("${new Date().toISOString().slice(0, 7)}")을 넣으세요.
+5. memo는 나중에 자기소개서 소재로 떠올리기 좋게 1~2문장으로 깔끔하게 정리해 주세요.`;
+
+            const promptText = `기존 입력 단서:
+- 파일 형식: ${pendingCertFileType.toUpperCase()}
+- 파일명: ${pendingCertFileName || '없음'}
+- PDF 추출 텍스트: ${pendingExtractedPdfText ? pendingExtractedPdfText.slice(0, 800) : '없음'}
+- 활동명 입력값: ${currentTitle || '없음'}
+- 발급기관 입력값: ${currentIssuer || '없음'}
+- 취득시기 입력값: ${currentDate || '없음'}
+- 메모 입력값: ${currentMemo || '없음'}
+
+위 단서와 첨부된 이미지를 바탕으로 JSON 양식에 맞춰 모든 항목을 자연스럽게 채워주세요.`;
+
+            const parts = [{ text: promptText }];
+            if (pendingCertImageDataUrl && pendingCertImageDataUrl.startsWith('data:image/jpeg')) {
+                const base64Data = pendingCertImageDataUrl.split(',')[1];
+                parts.push({
+                    inlineData: {
+                        mimeType: 'image/jpeg',
+                        data: base64Data
+                    }
+                });
+            }
+
+            let filled = null;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    title: { type: "STRING" },
+                                    type: { type: "STRING" },
+                                    date: { type: "STRING" },
+                                    issuer: { type: "STRING" },
+                                    memo: { type: "STRING" }
+                                },
+                                required: ["title", "type", "date", "issuer", "memo"]
+                            }
+                        }
+                    })
+                });
+
+                if (!response.ok) throw new Error('API fallback');
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('Empty JSON');
+                filled = JSON.parse(rawJson);
+            } catch (err) {
+                await new Promise(r => setTimeout(r, 300));
+                filled = buildFallbackCertMetadata(currentTitle, currentIssuer, currentMemo, currentDate);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                btnText.textContent = 'AI 자동 채우기';
+            }
+
+            const allowedTypes = ['상장·수상', '수료증·비교과', '자격증·어학', '장학·선발', '활동확인서'];
+            if (filled) {
+                if (!currentTitle && filled.title) document.getElementById('certTitle').value = filled.title;
+                if (allowedTypes.includes(filled.type)) document.getElementById('certType').value = filled.type;
+                if (!currentDate && /^\d{4}-\d{2}$/.test(filled.date || '')) document.getElementById('certDate').value = filled.date;
+                if (!currentIssuer && filled.issuer) document.getElementById('certIssuer').value = filled.issuer;
+                if (filled.memo && (!currentMemo || currentMemo.length < 25)) document.getElementById('certMemo').value = filled.memo;
+
+                showToast(isFromFileUpload
+                    ? `${pendingCertFileType === 'pdf' ? 'PDF' : '사진'}에서 상장 정보를 자동으로 채웠습니다`
+                    : '빈칸을 자동으로 채웠습니다');
+            }
+        }
+
+        function buildFallbackCertMetadata(title, issuer, memo, date) {
+            const seed = [title, memo, pendingExtractedPdfText, pendingCertFileName].filter(Boolean).join(' ').trim() || '교내 활동 증빙';
+            let detectedType = '상장·수상';
+            if (/수료|비교과|교육|캠프|특강/.test(seed)) detectedType = '수료증·비교과';
+            else if (/자격|토익|오픽|기사|컴활|한국사/.test(seed)) detectedType = '자격증·어학';
+            else if (/장학|선발|멘토|서포터즈/.test(seed)) detectedType = '장학·선발';
+            else if (/봉사|인턴|확인서|근무/.test(seed)) detectedType = '활동확인서';
+
+            const inferredTitle = title || (pendingCertFileName ? pendingCertFileName.replace(/[_-]+/g, ' ') : `${detectedType} 기록`);
+            const inferredIssuer = issuer || (/단국|CTL|영웅스토리|비교과|공모전/.test(seed) ? '단국대학교' : '발급기관 미지정');
+            const inferredMemo = memo
+                ? `${memo} (주요 성과 및 활동 증빙 보관용 기록)`
+                : `${inferredTitle} 참여 및 이수 완료 증빙 자료입니다.`;
+
+            return {
+                title: inferredTitle,
+                type: detectedType,
+                date: date || new Date().toISOString().slice(0, 7),
+                issuer: inferredIssuer,
+                memo: inferredMemo
+            };
+        }
+
+        function saveCertificate(e) {
+            e.preventDefault();
+            let title = document.getElementById('certTitle').value.trim();
+            const memo = document.getElementById('certMemo').value.trim();
+
+            if (!title) {
+                title = pendingCertFileName
+                    ? pendingCertFileName.replace(/[_-]+/g, ' ')
+                    : (memo ? memo.slice(0, 24) : `${document.getElementById('certType').value} (${new Date().toLocaleDateString('ko-KR')})`);
+            }
+
+            const newCert = {
+                id: 'cert-' + Date.now(),
+                title,
+                type: document.getElementById('certType').value,
+                date: document.getElementById('certDate').value || new Date().toISOString().slice(0, 7),
+                issuer: document.getElementById('certIssuer').value.trim(),
+                memo,
+                fileType: pendingCertFileType,
+                image: pendingCertImageDataUrl,
+                pdfData: pendingCertPdfDataUrl
+            };
+
+            certificates.unshift(newCert);
+            persistData();
+
+            e.target.reset();
+            clearCertImage();
+            renderVault();
+            showToast('보관함에 바로 저장되었습니다');
+        }
+
+        // ==========================================
+        // 1. CONVERSATIONAL COUNSELING & LOGGING
+        // ==========================================
+        function formatDateLabel(dateObj) {
+            return dateObj.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+        }
+
+        function initWelcomeChat() {
+            const now = new Date();
+            chatHistory = [
+                {
+                    role: 'assistant',
+                    text: '안녕! 오늘 학교생활이나 진로 준비하면서 겪은 일, 혹은 마음속에 걸리는 고민이 있다면 편하게 이야기해 줘.\n나중에 자기소개서나 면접에서 꺼내 쓸 수 있게 핵심 경험 조각들을 함께 정리해 둘게.',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                }
+            ];
+            persistData();
+            renderChatMessages();
+        }
+
+        function resetChatSession() {
+            chatHistory = [];
+            initWelcomeChat();
+            showToast('새 대화를 시작합니다');
+        }
+
+        function fillChatPrompt(text) {
+            const input = document.getElementById('chatInput');
+            input.value = text;
+            input.focus();
+        }
+
+        function handleChatKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage(e);
+            }
+        }
+
+        async function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            const now = new Date();
+            chatHistory.push({
+                role: 'user',
+                text,
+                dateLabel: formatDateLabel(now),
+                time: formatTime(now)
+            });
+            renderChatMessages();
+
+            const typingId = 'typing-' + Date.now();
+            appendTypingBubble(typingId);
+
+            const reply = await fetchCounselingReply(text);
+            removeTypingBubble(typingId);
+
+            const replyNow = new Date();
+            chatHistory.push({
+                role: 'assistant',
+                text: reply,
+                dateLabel: formatDateLabel(replyNow),
+                time: formatTime(replyNow)
+            });
+            persistData();
+            renderChatMessages();
+        }
+
+        async function fetchCounselingReply(latestUserText) {
+            const grade = document.getElementById('chatGradeSelect').value;
+            const category = document.getElementById('chatCategorySelect').value;
+
+            const systemPrompt = `당신은 대학생의 4년간 고민을 따뜻하게 들어주면서, 동시에 그 경험이 훗날 취업(자기소개서·면접)의 자산이 되도록 핵심 요소를 자연스럽게 기록해 주는 AI 커리어 멘토입니다.
+규칙:
+1. 먼저 학생의 감정과 노력을 진심으로 공감하고 2~3문장으로 따뜻하게 답하세요.
+2. 이어서 나중에 경험 카드로 정리하기 좋도록 [그 상황에서 본인이 직접 시도한 행동]이나 [그 일을 겪으며 달라진 점/배운 점] 중 하나만 부담스럽지 않게 한 문장으로 질문하세요.
+3. 절대 길게 설교하지 말고 친근하고 단정한 해요체를 사용하세요.`;
+
+            const recentContext = chatHistory.slice(-6).map(m => `${m.role === 'user' ? '학생' : '멘토'}: ${m.text}`).join('\n');
+            const userQuery = `[현재 선택 정보: ${grade} / ${category}]\n${recentContext}`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                if (!response.ok) throw new Error('API fallback');
+                const result = await response.json();
+                const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!replyText) throw new Error('Empty reply');
+                return replyText.trim();
+            } catch (err) {
+                await new Promise(r => setTimeout(r, 400));
+                return buildFallbackReply(latestUserText);
+            }
+        }
+
+        function buildFallbackReply(text) {
+            if (text.includes('불안') || text.includes('막막') || text.includes('힘들') || text.includes('지치')) {
+                return '혼자서 그 무게를 버티느라 마음이 많이 쓰였겠어요. 지금 느끼는 막막함은 그만큼 앞으로 잘 해내고 싶다는 마음이 크기 때문일 거예요.\n혹시 최근 일주일 동안 작게라도 스스로 버텨냈거나 시도해 본 일이 있다면 하나만 들려줄 수 있을까요?';
+            }
+            if (text.includes('팀플') || text.includes('조율') || text.includes('갈등')) {
+                return '서로 다른 의견을 중간에서 조율하는 건 정말 에너지가 많이 드는 일인데, 회피하지 않고 부딪혀 본 것만으로도 큰 경험이에요.\n그 과정에서 분위기를 바꾸기 위해 본인이 가장 먼저 꺼낸 말이나 행동은 무엇이었나요?';
+            }
+            return '오늘 겪은 일들을 이렇게 기록으로 남겨두는 것만으로도 4년 뒤 큰 자산이 될 거예요.\n그 상황에서 본인이 가장 신경 써서 해결하려고 했던 핵심 한 가지는 무엇이었나요?';
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            const query = (document.getElementById('chatSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = query
+                ? chatHistory.filter(m => m.text.toLowerCase().includes(query))
+                : chatHistory;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center text-sm text-slate-400 py-12">검색어와 일치하는 대화 기록이 없습니다</div>`;
+                return;
+            }
+
+            let lastDate = '';
+            container.innerHTML = filtered.map(msg => {
+                const isUser = msg.role === 'user';
+                const currentDate = msg.dateLabel || '';
+                let dateDivider = '';
+                if (currentDate && currentDate !== lastDate) {
+                    lastDate = currentDate;
+                    dateDivider = `
+                        <div class="flex items-center justify-center my-2.5">
+                            <span class="text-xs text-slate-500 bg-slate-100/90 px-3.5 py-1 rounded-full">${escapeHtml(currentDate)}</span>
+                        </div>
+                    `;
+                }
+                return `
+                    ${dateDivider}
+                    <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[85%] sm:max-w-[75%] px-4 py-3.5 rounded-2xl text-sm sm:text-base leading-relaxed whitespace-pre-line ${
+                            isUser
+                                ? 'bg-brand-navy text-white rounded-br-sm'
+                                : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+                        }">${escapeHtml(msg.text)}</div>
+                        <span class="text-xs text-slate-400 mt-1 px-1">${msg.time || ''}</span>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendTypingBubble(id) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start';
+            div.innerHTML = `<div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-slate-100 text-slate-500 text-sm">기록을 정리하며 답변을 생각하고 있어요...</div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderVault() {
+            const list = document.getElementById('vaultList');
+            const query = (document.getElementById('vaultSearchInput')?.value || '').trim().toLowerCase();
+
+            const filtered = certificates.filter(c =>
+                c.title.toLowerCase().includes(query) ||
+                (c.issuer || '').toLowerCase().includes(query) ||
+                (c.memo || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="sm:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-10 text-center space-y-3">
+                        <p class="text-base font-medium text-slate-700">아직 등록된 상장이나 증빙이 없습니다</p>
+                        <p class="text-sm text-slate-400">왼쪽 양식에서 상장 이미지나 PDF 파일을 미리 등록해 두세요</p>
+                        <div class="pt-1">
+                            <button type="button" onclick="loadSampleDemoData()" class="px-4 py-2 rounded-xl bg-brand-tint hover:bg-blue-100/70 text-brand-navy text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                예시 상장·경험 데이터로 먼저 둘러보기
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(c => `
+                <article class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-slate-300/90 transition">
+                    <div>
+                        ${c.image ? `
+                            <div onclick="openProofPreview('${c.id}')" class="relative h-40 bg-slate-100 overflow-hidden cursor-pointer border-b border-slate-100">
+                                <img src="${c.image}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                ${c.fileType === 'pdf' ? `<span class="absolute top-2.5 left-2.5 bg-brand-navy text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-xs">PDF</span>` : ''}
+                            </div>
+                        ` : ''}
+                        <div class="p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-brand-tint text-brand-navy">${escapeHtml(c.type)}</span>
+                                <span class="text-xs text-slate-400">${escapeHtml(c.date)}</span>
+                            </div>
+                            <h4 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(c.title)}</h4>
+                            ${c.issuer ? `<p class="text-sm text-slate-500">${escapeHtml(c.issuer)}</p>` : ''}
+                            ${c.memo ? `<p class="text-sm text-slate-600 leading-relaxed pt-1">${escapeHtml(c.memo)}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button type="button" onclick="createExperienceFromCert('${c.id}')" class="text-xs sm:text-sm font-semibold text-brand-navy hover:underline cursor-pointer">
+                            + 경험 카드 만들기
+                        </button>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="openEditCertModal('${c.id}')" class="text-xs sm:text-sm text-slate-500 hover:text-slate-800 cursor-pointer">수정</button>
+                            <button type="button" onclick="deleteCertificate('${c.id}')" class="text-xs sm:text-sm text-slate-400 hover:text-red-500 cursor-pointer">삭제</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openProofPreview(certId) {
+            const cert = certificates.find(c => c.id === certId);
+            if (!cert || !cert.image) return;
+            document.getElementById('modalFullImage').src = cert.image;
+            const pdfActions = document.getElementById('modalPdfActions');
+            const pdfLink = document.getElementById('modalPdfDownloadLink');
+
+            if (cert.fileType === 'pdf' && cert.pdfData) {
+                pdfLink.href = cert.pdfData;
+                pdfLink.download = `${cert.title || '상장증빙'}.pdf`;
+                pdfActions.classList.remove('hidden');
+            } else {
+                pdfActions.classList.add('hidden');
+            }
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+
+        function openEditCertModal(certId) {
+            const cert = certificates.find(c => c.id === certId);
+            if (!cert) return;
+            document.getElementById('editCertId').value = cert.id;
+            document.getElementById('editCertTitle').value = cert.title || '';
+            document.getElementById('editCertType').value = cert.type || '상장·수상';
+            document.getElementById('editCertDate').value = cert.date || '';
+            document.getElementById('editCertIssuer').value = cert.issuer || '';
+            document.getElementById('editCertMemo').value = cert.memo || '';
+            document.getElementById('editCertModal').classList.remove('hidden');
+        }
+
+        function closeEditCertModal() {
+            document.getElementById('editCertModal').classList.add('hidden');
+        }
+
+        function saveEditedCertificate(e) {
+            e.preventDefault();
+            const id = document.getElementById('editCertId').value;
+            const idx = certificates.findIndex(c => c.id === id);
+            if (idx === -1) return;
+
+            certificates[idx] = {
+                ...certificates[idx],
+                title: document.getElementById('editCertTitle').value.trim() || certificates[idx].title,
+                type: document.getElementById('editCertType').value,
+                date: document.getElementById('editCertDate').value || certificates[idx].date,
+                issuer: document.getElementById('editCertIssuer').value.trim(),
+                memo: document.getElementById('editCertMemo').value.trim()
+            };
+
+            persistData();
+            closeEditCertModal();
+            renderVault();
+            renderArchive();
+            showToast('상장·증빙 정보가 수정되었습니다');
+        }
+
+        function createExperienceFromCert(certId) {
+            const cert = certificates.find(c => c.id === certId);
+            if (!cert) return;
+            switchTab('archive');
+            openExpModal(null, cert);
+        }
+
+        // ==========================================
+        // 4. ARCHIVE & TIMELINE VIEW
+        // ==========================================
+        let activeCoverExpId = '';
+
+        function populateLinkedCertOptions(selectedCertId = '') {
+            const select = document.getElementById('manLinkedCert');
+            select.innerHTML = `<option value="">연결된 증빙 없음</option>` +
+                certificates.map(c => `<option value="${c.id}" ${c.id === selectedCertId ? 'selected' : ''}>[${escapeHtml(c.type)}] ${escapeHtml(c.title)} (${escapeHtml(c.date)})</option>`).join('');
+        }
+
+        function openExpModal(expToEdit = null, prefillCert = null) {
+            const modal = document.getElementById('manualExpModal');
+            const heading = document.getElementById('expModalHeading');
+            const editIdInput = document.getElementById('editExpId');
+            const todayStr = new Date().toISOString().slice(0, 10);
+
+            if (expToEdit) {
+                heading.textContent = '경험 카드 수정';
+                editIdInput.value = expToEdit.id;
+                document.getElementById('manGrade').value = expToEdit.grade || '3학년';
+                document.getElementById('manCategory').value = expToEdit.category || '팀플·프로젝트';
+                document.getElementById('manDate').value = expToEdit.date || todayStr;
+                document.getElementById('manTitle').value = expToEdit.title || '';
+                document.getElementById('manSituation').value = expToEdit.situation || '';
+                document.getElementById('manAction').value = expToEdit.action || '';
+                document.getElementById('manResult').value = expToEdit.result || '';
+                document.getElementById('manSkills').value = (expToEdit.skills || []).join(', ');
+                populateLinkedCertOptions(expToEdit.linkedCertId || '');
+            } else if (prefillCert) {
+                heading.textContent = '증빙 기반 경험 카드 작성';
+                editIdInput.value = '';
+                document.getElementById('manGrade').value = '3학년';
+                document.getElementById('manCategory').value = prefillCert.type.includes('수상') ? '대외활동·공모전' : '전공·실험·학습';
+                document.getElementById('manDate').value = prefillCert.date && prefillCert.date.length === 7 ? `${prefillCert.date}-01` : todayStr;
+                document.getElementById('manTitle').value = `${prefillCert.title} 참여 및 성과 달성`;
+                document.getElementById('manSituation').value = prefillCert.memo || `${prefillCert.issuer || '교내외'} 주관 ${prefillCert.title}에 참여함.`;
+                document.getElementById('manAction').value = '';
+                document.getElementById('manResult').value = `${prefillCert.date} 기준 ${prefillCert.title} 취득.`;
+                document.getElementById('manSkills').value = '목표달성, 성실성';
+                populateLinkedCertOptions(prefillCert.id);
+            } else {
+                heading.textContent = '경험 카드 직접 작성';
+                editIdInput.value = '';
+                document.getElementById('manDate').value = todayStr;
+                document.getElementById('manTitle').value = '';
+                document.getElementById('manSituation').value = '';
+                document.getElementById('manAction').value = '';
+                document.getElementById('manResult').value = '';
+                document.getElementById('manSkills').value = '';
+                populateLinkedCertOptions('');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeExpModal() {
+            document.getElementById('manualExpModal').classList.add('hidden');
+        }
+
+        function editExperience(id) {
+            const target = experiences.find(exp => exp.id === id);
+            if (!target) return;
+            openExpModal(target, null);
+        }
+
+        function saveExperienceForm(e) {
+            e.preventDefault();
+            const title = document.getElementById('manTitle').value.trim();
+            if (!title) return;
+
+            const editId = document.getElementById('editExpId').value;
+            const skillsRaw = document.getElementById('manSkills').value;
+            const skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+            const linkedCertId = document.getElementById('manLinkedCert').value;
+            const dateVal = document.getElementById('manDate').value || new Date().toISOString().slice(0, 10);
+
+            const payload = {
+                grade: document.getElementById('manGrade').value,
+                category: document.getElementById('manCategory').value,
+                date: dateVal,
+                title,
+                situation: document.getElementById('manSituation').value.trim(),
+                action: document.getElementById('manAction').value.trim(),
+                result: document.getElementById('manResult').value.trim(),
+                skills: skills.length > 0 ? skills : ['경험기록'],
+                linkedCertId
+            };
+
+            if (editId) {
+                const idx = experiences.findIndex(exp => exp.id === editId);
+                if (idx !== -1) {
+                    experiences[idx] = { ...experiences[idx], ...payload };
+                }
+                showToast('경험 카드가 수정되었습니다');
+            } else {
+                experiences.unshift({
+                    id: 'exp-' + Date.now(),
+                    ...payload
+                });
+                showToast('경험 카드가 추가되었습니다');
+            }
+
+            persistData();
+            closeExpModal();
+            renderArchive();
+        }
+
+        function deleteExperience(id) {
+            experiences = experiences.filter(exp => exp.id !== id);
+            persistData();
+            renderArchive();
+            showToast('경험 카드가 삭제되었습니다');
+        }
+
+        function getGradeOrder(grade) {
+            const orderMap = {
+                '1학년': 1,
+                '2학년': 2,
+                '3학년': 3,
+                '4학년': 4,
+                '휴학/기타': 5
+            };
+            return orderMap[grade] || 99;
+        }
+
+        function renderArchive() {
+            const container = document.getElementById('archiveList');
+            const filterGrade = document.getElementById('filterGrade').value;
+            const sortOrder = document.getElementById('timelineSortOrder')?.value || 'CHRONOLOGICAL';
+
+            const filtered = filterGrade === 'ALL'
+                ? [...experiences]
+                : experiences.filter(exp => exp.grade === filterGrade);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center space-y-3">
+                        <p class="text-base font-medium text-slate-700">저장된 경험 카드가 없습니다</p>
+                        <p class="text-sm text-slate-400">대화 기록 탭에서 대화를 나눈 뒤 [지금 대화 경험 카드로 저장]을 누르거나 예시 데이터를 불러와 보세요</p>
+                        <div class="pt-1">
+                            <button type="button" onclick="loadSampleDemoData()" class="px-4 py-2 rounded-xl bg-brand-tint hover:bg-blue-100/70 text-brand-navy text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                예시 데이터(1~4학년 타임라인) 채우기
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.sort((a, b) => {
+                if (sortOrder === 'LATEST') {
+                    return (b.date || '').localeCompare(a.date || '');
+                }
+                const gDiff = getGradeOrder(a.grade) - getGradeOrder(b.grade);
+                if (gDiff !== 0) return gDiff;
+                return (a.date || '').localeCompare(b.date || '');
+            });
+
+            let currentGradeGroup = '';
+            const timelineItemsHtml = filtered.map(exp => {
+                const linkedCert = exp.linkedCertId ? certificates.find(c => c.id === exp.linkedCertId) : null;
+                let gradeHeaderHtml = '';
+
+                if (sortOrder === 'CHRONOLOGICAL' && exp.grade !== currentGradeGroup) {
+                    currentGradeGroup = exp.grade;
+                    const groupCount = filtered.filter(item => item.grade === currentGradeGroup).length;
+                    gradeHeaderHtml = `
+                        <div class="relative pl-8 sm:pl-10 pb-3 pt-2 first:pt-0">
+                            <span class="absolute left-0 top-2.5 first:top-0.5 w-6 h-6 rounded-full bg-brand-navy text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                                ${currentGradeGroup.replace(/[^0-9]/g, '') || '•'}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-bold text-slate-900">${escapeHtml(currentGradeGroup)}</span>
+                                <span class="text-xs font-medium text-slate-400">${groupCount}개의 기록</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    ${gradeHeaderHtml}
+                    <div class="relative pl-8 sm:pl-10 pb-6 last:pb-2">
+                        <!-- Timeline Node Dot -->
+                        <span class="absolute left-[7px] top-6 w-2.5 h-2.5 rounded-full bg-white border-2 border-brand-navy z-10"></span>
+
+                        <!-- Timeline Entry Card -->
+                        <article class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-slate-300/90 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold text-brand-navy bg-brand-tint px-2.5 py-1 rounded-md">${escapeHtml(exp.date || '날짜 미지정')}</span>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">${escapeHtml(exp.grade)}</span>
+                                    <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">${escapeHtml(exp.category)}</span>
+                                    ${linkedCert ? `<span class="text-xs font-medium px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">증빙 연결: ${escapeHtml(linkedCert.title)}</span>` : ''}
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openCoverLetterModal('${exp.id}')" class="text-xs sm:text-sm font-semibold text-brand-navy bg-brand-tint hover:bg-blue-100/70 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                        자소서 500자 초안
+                                    </button>
+                                    <button type="button" onclick="openInterviewModal('${exp.id}')" class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                        면접 예상 질문
+                                    </button>
+                                    <button type="button" onclick="editExperience('${exp.id}')" class="text-xs sm:text-sm text-slate-500 hover:text-slate-800 px-1.5 cursor-pointer">수정</button>
+                                    <button type="button" onclick="deleteExperience('${exp.id}')" class="text-xs sm:text-sm text-slate-400 hover:text-red-500 px-1.5 cursor-pointer">삭제</button>
+                                </div>
+                            </div>
+
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(exp.title)}</h3>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
+                                <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100">
+                                    <p class="text-xs font-semibold text-slate-500 mb-1.5">상황 · 과제 (S/T)</p>
+                                    <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(exp.situation || '-')}</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100">
+                                    <p class="text-xs font-semibold text-slate-500 mb-1.5">나의 행동 (A)</p>
+                                    <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(exp.action || '-')}</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100">
+                                    <p class="text-xs font-semibold text-slate-500 mb-1.5">결과 · 배운 점 (R)</p>
+                                    <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(exp.result || '-')}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${(exp.skills || []).map(sk => `<span class="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-600">#${escapeHtml(sk)}</span>`).join('')}
+                            </div>
+                        </article>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="relative pt-1">
+                    <!-- Vertical Timeline Spine -->
+                    <div class="absolute left-[11px] top-3 bottom-4 w-[2px] bg-slate-200/90"></div>
+                    ${timelineItemsHtml}
+                </div>
+            `;
+        }
+
+        // Interview Expected Questions Generator
+        let activeInterviewExpId = '';
+        let currentInterviewItems = [];
+
+        async function openInterviewModal(expId) {
+            activeInterviewExpId = expId;
+            const exp = experiences.find(e => e.id === expId);
+            if (!exp) return;
+
+            document.getElementById('interviewSub').textContent = exp.title;
+            document.getElementById('interviewQuestionsList').innerHTML = `
+                <div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl">
+                    경험 내용을 바탕으로 면접관 관점의 예상 질문 3가지를 뽑고 있습니다...
+                </div>
+            `;
+            document.getElementById('interviewModal').classList.remove('hidden');
+            await generateInterviewQuestions(exp);
+        }
+
+        function closeInterviewModal() {
+            document.getElementById('interviewModal').classList.add('hidden');
+        }
+
+        async function regenerateInterviewQuestions() {
+            const exp = experiences.find(e => e.id === activeInterviewExpId);
+            if (!exp) return;
+            document.getElementById('interviewQuestionsList').innerHTML = `
+                <div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl">
+                    새로운 꼬리질문 각도로 다시 생성하고 있습니다...
+                </div>
+            `;
+            await generateInterviewQuestions(exp);
+        }
+
+        async function generateInterviewQuestions(exp) {
+            const systemPrompt = `채용 면접관 관점에서 대학생의 STAR 경험 카드를 보고 실제로 던질 법한 날카롭고 실전적인 면접 질문 3가지와 답변 핵심 포인트를 JSON 배열로 생성하세요.
+규칙:
+1. 질문 1: 본인의 구체적 행동 근거와 선택 이유를 묻는 질문
+2. 질문 2: 갈등·난관·실패 요소를 어떻게 돌파했는지 검증하는 꼬리질문
+3. 질문 3: 해당 경험에서 얻은 기준이나 역량을 입사 후 직무에 어떻게 적용할지 묻는 질문
+4. 각 항목은 { "question": "면접 질문", "tip": "답변 핵심 포인트 1~2문장" } 형식이어야 합니다.`;
+
+            const userQuery = `제목: ${exp.title}
+분류: ${exp.grade} / ${exp.category}
+핵심 역량: ${(exp.skills || []).join(', ')}
+상황(S): ${exp.situation}
+행동(A): ${exp.action}
+결과(R): ${exp.result}`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        question: { type: "STRING" },
+                                        tip: { type: "STRING" }
+                                    },
+                                    required: ["question", "tip"]
+                                }
+                            }
+                        }
+                    })
+                });
+                if (!response.ok) throw new Error('API fallback');
+                const result = await response.json();
+                const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!raw) throw new Error('Empty interview JSON');
+                currentInterviewItems = JSON.parse(raw).slice(0, 3);
+            } catch (err) {
+                currentInterviewItems = [
+                    {
+                        question: `Q1. '${exp.title}' 과정에서 여러 대안이 있었을 텐데, 본인이 선택한 행동 방식을 결정한 가장 큰 기준은 무엇이었나요?`,
+                        tip: `${exp.action || '본인의 핵심 행동'}을 선택하기 전 비교했던 다른 선택지와, 그 방식을 택해 리스크나 비효율을 줄인 논리적 근거를 30초 내외로 설명하세요.`
+                    },
+                    {
+                        question: `Q2. 진행 과정에서 예상과 다르게 흘러가거나 가장 난감했던 순간은 언제였고, 어떻게 돌파했나요?`,
+                        tip: `${exp.situation || '초기 문제 상황'}에서 발생했던 현실적인 제약을 솔직히 짚고, 타인을 탓하기보다 내가 먼저 취한 소통·실행 행동을 중심으로 답변하세요.`
+                    },
+                    {
+                        question: `Q3. 이 경험을 통해 얻은 '${(exp.skills || ['문제해결'])[0]}' 역량이 실제 실무에서도 어떻게 발휘될 수 있을까요?`,
+                        tip: `${exp.result || '최종 성과'}에서 깨달은 재현 가능한 일하는 원칙 한 가지를 정의하고, 지원 직무의 협업·과제 상황과 연결해 마무리하세요.`
+                    }
+                ];
+            }
+
+            renderInterviewQuestions();
+        }
+
+        function renderInterviewQuestions() {
+            const container = document.getElementById('interviewQuestionsList');
+            container.innerHTML = currentInterviewItems.map((item, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(item.question.startsWith('Q') ? item.question : `Q${idx + 1}. ${item.question}`)}</p>
+                    <p class="text-sm text-slate-600 leading-relaxed bg-white p-3 rounded-lg border border-slate-100">
+                        <span class="font-semibold text-brand-navy mr-1">답변 포인트:</span>${escapeHtml(item.tip)}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function copyInterviewQuestions() {
+            if (!currentInterviewItems.length) return;
+            const text = currentInterviewItems.map((item, idx) =>
+                `${item.question.startsWith('Q') ? item.question : `Q${idx + 1}. ${item.question}`}\n- 답변 포인트: ${item.tip}`
+            ).join('\n\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('면접 예상 질문과 답변 포인트를 복사했습니다');
+            } catch (e) {
+                showToast('복사에 실패했습니다');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // Cover Letter 500-char Generator
+        async function openCoverLetterModal(expId) {
+            activeCoverExpId = expId;
+            const exp = experiences.find(e => e.id === expId);
+            if (!exp) return;
+
+            document.getElementById('coverLetterSub').textContent = exp.title;
+            const output = document.getElementById('coverLetterOutput');
+            output.value = '경험 조각과 연결된 증빙을 바탕으로 자기소개서 초안을 정리하고 있습니다...';
+            updateCoverLetterCount();
+            document.getElementById('coverLetterModal').classList.remove('hidden');
+
+            output.oninput = updateCoverLetterCount;
+            await generateCoverLetterText(exp);
+        }
+
+        function closeCoverLetterModal() {
+            document.getElementById('coverLetterModal').classList.add('hidden');
+        }
+
+        async function regenerateCoverLetter() {
+            const exp = experiences.find(e => e.id === activeCoverExpId);
+            if (!exp) return;
+            document.getElementById('coverLetterOutput').value = '새로운 문장 흐름으로 다시 작성하고 있습니다...';
+            updateCoverLetterCount();
+            await generateCoverLetterText(exp);
+        }
+
+        function updateCoverLetterCount() {
+            const len = document.getElementById('coverLetterOutput').value.length;
+            document.getElementById('coverLetterCount').textContent = `${len}자 (공백 포함)`;
+        }
+
+        async function generateCoverLetterText(exp) {
+            const linkedCert = exp.linkedCertId ? certificates.find(c => c.id === exp.linkedCertId) : null;
+            const systemPrompt = `대학생의 STAR 경험 카드를 바탕으로 실제 기업 자기소개서(약 450~550자 분량)에 바로 활용할 수 있는 단정한 한국어 문단을 작성하세요.
+규칙:
+1. 첫 문장은 핵심 역량과 성과가 드러나는 두괄식 소제목 또는 한 줄 요약으로 시작하세요.
+2. 상황(S)은 간결하게, 본인의 구체적 행동(A)과 결과·배운 점(R)은 설득력 있게 연결하세요.
+3. 연결된 상장/증빙이 있다면 근거로 자연스럽게 녹여내세요.
+4. 마크다운 기호 없이 순수 텍스트 문단만 출력하세요.`;
+
+            const userQuery = `제목: ${exp.title}
+분류: ${exp.grade} / ${exp.category}
+핵심 역량: ${(exp.skills || []).join(', ')}
+상황(S): ${exp.situation}
+행동(A): ${exp.action}
+결과(R): ${exp.result}
+연결된 증빙: ${linkedCert ? `${linkedCert.title} (${linkedCert.issuer || ''}, ${linkedCert.date})` : '없음'}`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                if (!response.ok) throw new Error('API fallback');
+                const result = await response.json();
+                const draft = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!draft) throw new Error('Empty draft');
+                document.getElementById('coverLetterOutput').value = draft.trim();
+            } catch (err) {
+                const certSentence = linkedCert ? ` 이러한 과정을 통해 ${linkedCert.title}이라는 객관적인 성과로도 이어졌습니다.` : '';
+                const fallbackDraft = `[${(exp.skills || ['문제해결'])[0]} 역량을 발휘해 이룬 성취]\n${exp.situation || `${exp.category} 활동을 진행하며 해결해야 할 과제를 마주했습니다.`} 저는 문제를 방관하지 않고 원인을 구조적으로 파악한 뒤, ${exp.action || '팀원들과 기준을 조율하고 실행 계획을 구체화하며 돌파구를 찾았습니다.'} 그 결과 ${exp.result || '목표했던 바를 안정적으로 완수하며 한 단계 성장할 수 있었습니다.'}${certSentence} 이 경험을 통해 익힌 실행력과 문제 해결 기준을 바탕으로 직무 현장의 과제 역시 책임감 있게 완수하겠습니다.`;
+                document.getElementById('coverLetterOutput').value = fallbackDraft;
+            }
+            updateCoverLetterCount();
+        }
+
+        function copyCoverLetter() {
+            const text = document.getElementById('coverLetterOutput').value;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('자소서 초안을 클립보드에 복사했습니다');
+            } catch (e) {
+                showToast('복사에 실패했습니다');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function removeTypingBubble(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ==========================================
+        // 2. EXTRACT EXPERIENCE CARD FROM CHAT
+        // ==========================================
+        async function extractExperienceFromChat() {
+            const userTurns = chatHistory.filter(m => m.role === 'user');
+            if (userTurns.length === 0) {
+                showToast('먼저 대화창에 오늘의 경험이나 고민을 남겨주세요');
+                return;
+            }
+
+            const btn = document.getElementById('extractExpBtn');
+            const spinner = document.getElementById('extractSpinner');
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            const grade = document.getElementById('chatGradeSelect').value;
+            const category = document.getElementById('chatCategorySelect').value;
+            const transcript = chatHistory.map(m => `${m.role === 'user' ? '학생' : '멘토'}: ${m.text}`).join('\n');
+
+            const systemPrompt = `대학생과 멘토의 대화 내용을 바탕으로 훗날 취업(자기소개서·경력기술서·면접)에 활용할 수 있는 구조화된 경험 카드를 추출하세요.
+반드시 아래 JSON 형식으로만 응답하세요:
+{
+  "title": "핵심 역량이 드러나는 경험 제목 (25자 이내)",
+  "situation": "상황 및 과제(S/T): 어떤 배경과 어려움이 있었는지 1~2문장",
+  "action": "행동(A): 학생이 취한 구체적 행동과 태도 1~2문장",
+  "result": "결과 및 인사이트(R): 성과 또는 배운 점 1~2문장",
+  "skills": ["역량키워드1", "역량키워드2", "역량키워드3"]
+}`;
+
+            let cardData = null;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `학년: ${grade}, 분류: ${category}\n\n대화 내용:\n${transcript}` }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    title: { type: "STRING" },
+                                    situation: { type: "STRING" },
+                                    action: { type: "STRING" },
+                                    result: { type: "STRING" },
+                                    skills: { type: "ARRAY", items: { type: "STRING" } }
+                                },
+                                required: ["title", "situation", "action", "result", "skills"]
+                            }
+                        }
+                    })
+                });
+
+                if (!response.ok) throw new Error('API fallback');
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('Empty JSON');
+                cardData = JSON.parse(rawJson);
+            } catch (err) {
+                const combinedUserText = userTurns.map(u => u.text).join(' ');
+                cardData = {
+                    title: `${category} 경험 기록 (${new Date().toLocaleDateString('ko-KR')})`,
+                    situation: combinedUserText.slice(0, 120) + (combinedUserText.length > 120 ? '...' : ''),
+                    action: '주어진 상황에서 문제를 회피하지 않고 원인을 파악하며 해결 방향을 모색함.',
+                    result: '과정을 기록으로 남겨 향후 유사한 문제 상황에서 활용할 수 있는 기준을 세움.',
+                    skills: ['자기성찰', '문제해결', '기록관리']
+                };
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+
+            const newExp = {
+                id: 'exp-' + Date.now(),
+                grade,
+                category,
+                date: new Date().toISOString().slice(0, 10),
+                title: cardData.title,
+                situation: cardData.situation,
+                action: cardData.action,
+                result: cardData.result,
+                skills: (cardData.skills || []).slice(0, 4)
+            };
+
+            experiences.unshift(newExp);
+            persistData();
+            showToast('경험 정리 타임라인에 저장되었습니다');
+        }
+
+        function deleteCertificate(id) {
+            certificates = certificates.filter(c => c.id !== id);
+            persistData();
+            renderVault();
+            showToast('항목이 삭제되었습니다');
+        }
+
+        // Export Career Summary Markdown File (.md)
+        function exportCareerMarkdown() {
+            if (experiences.length === 0 && certificates.length === 0) {
+                showToast('내보낼 경험이나 증빙 기록이 아직 없습니다');
+                return;
+            }
+
+            const today = new Date().toISOString().slice(0, 10);
+            let md = `# 대학 4년 경험 & 증빙 포트폴리오 정리본\n`;
+            md += `- 생성일: ${today}\n`;
+            md += `- 총 경험 카드: ${experiences.length}건 / 보관 증빙: ${certificates.length}건\n\n`;
+            md += `---\n\n`;
+
+            md += `## 1. 취업용 STAR 경험 타임라인 (${experiences.length}건)\n\n`;
+            if (experiences.length === 0) {
+                md += `기록된 경험 카드가 없습니다.\n\n`;
+            } else {
+                const sorted = [...experiences].sort((a, b) => {
+                    const gDiff = getGradeOrder(a.grade) - getGradeOrder(b.grade);
+                    return gDiff !== 0 ? gDiff : (a.date || '').localeCompare(b.date || '');
+                });
+                sorted.forEach((exp, idx) => {
+                    md += `### ${idx + 1}. [${exp.grade} · ${exp.category}] ${exp.title}\n`;
+                    md += `- **기록일:** ${exp.date}\n`;
+                    md += `- **핵심 역량:** ${(exp.skills || []).join(', ')}\n`;
+                    md += `- **상황 및 과제(S/T):** ${exp.situation}\n`;
+                    md += `- **나의 행동(A):** ${exp.action}\n`;
+                    md += `- **결과 및 배운 점(R):** ${exp.result}\n\n`;
+                });
+            }
+
+            md += `---\n\n`;
+            md += `## 2. 상장 · 수료증 · 활동 증빙 목록 (${certificates.length}건)\n\n`;
+            if (certificates.length === 0) {
+                md += `등록된 증빙 내역이 없습니다.\n\n`;
+            } else {
+                certificates.forEach((c, idx) => {
+                    md += `### ${idx + 1}. [${c.type}] ${c.title}\n`;
+                    md += `- **취득 시기:** ${c.date}\n`;
+                    if (c.issuer) md += `- **발급 기관:** ${c.issuer}\n`;
+                    if (c.memo) md += `- **활동 메모:** ${c.memo}\n`;
+                    md += `\n`;
+                });
+            }
+
+            downloadBlob(md, `대학4년_경험정리본_${today}.md`, 'text/markdown;charset=utf-8');
+            showToast('취업용 경험 정리본(.md)을 다운로드했습니다');
+        }
+
+        // Full JSON Backup & Restore (Includes Chat History)
+        function exportBackupJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                chatHistory,
+                experiences,
+                certificates
+            };
+            const today = new Date().toISOString().slice(0, 10);
+            downloadBlob(JSON.stringify(payload, null, 2), `대학4년_전체백업_${today}.json`, 'application/json');
+            showToast('대화 기록까지 포함된 전체 백업(.json)을 저장했습니다');
+        }
+
+        function importBackupJson(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed.chatHistory)) chatHistory = parsed.chatHistory;
+                    if (Array.isArray(parsed.experiences)) experiences = parsed.experiences;
+                    if (Array.isArray(parsed.certificates)) certificates = parsed.certificates;
+                    persistData();
+                    renderChatMessages();
+                    renderArchive();
+                    renderVault();
+                    showToast('대화 기록·증빙·경험 백업을 모두 복원했습니다');
+                } catch (err) {
+                    showToast('올바른 백업 파일 형식이 아닙니다');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function downloadBlob(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function openImageModal(src) {
+            document.getElementById('modalFullImage').src = src;
+            document.getElementById('modalPdfActions').classList.add('hidden');
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
