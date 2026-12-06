@@ -1297,6 +1297,53 @@ ${transcript}
         }
         window.updateStorageUsage = updateStorageUsage;
 
+        function createDemoCertificateImage(title, issuer, recipientName, dateLabel, accentColor = '#003876') {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 560;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#FFFDF9';
+                ctx.fillRect(0, 0, 800, 560);
+
+                ctx.strokeStyle = accentColor;
+                ctx.lineWidth = 10;
+                ctx.strokeRect(24, 24, 752, 512);
+
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(38, 38, 724, 484);
+
+                ctx.fillStyle = accentColor;
+                ctx.font = 'bold 20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('DANKOOK UNIVERSITY · ARCHIVE PROOF', 400, 95);
+
+                ctx.fillStyle = '#0F172A';
+                ctx.font = 'bold 34px sans-serif';
+                ctx.fillText(title.length > 22 ? title.slice(0, 22) + '…' : title, 400, 175);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '18px sans-serif';
+                ctx.fillText(`성 명 : ${recipientName}`, 400, 245);
+                ctx.fillText(`취득시기 : ${dateLabel}`, 400, 280);
+
+                ctx.fillStyle = '#334155';
+                ctx.font = '17px sans-serif';
+                ctx.fillText('위 사람은 교내외 교육 및 프로젝트 활동에서 우수한 역량과', 400, 345);
+                ctx.fillText('성실한 참여 태도를 보여주었기에 이 증서를 수여합니다.', 400, 375);
+
+                ctx.fillStyle = accentColor;
+                ctx.font = 'bold 24px sans-serif';
+                ctx.fillText(issuer, 400, 455);
+
+                return canvas.toDataURL('image/jpeg', 0.86);
+            } catch (e) {
+                return '';
+            }
+        }
+
         function loadSampleDemoData() {
             const todayStr = new Date().toISOString().slice(0, 10);
             const demoCerts = [
@@ -1306,9 +1353,9 @@ ${transcript}
                     type: '상장·수상',
                     date: '2025-11',
                     issuer: '단국대학교 SW중심대학사업단',
-                    memo: '대학생 커리어 기록 자동화 웹 서비스를 기획·개발하여 최우수상 수상',
+                    memo: '대학생 4년 커리어 기록 자동화 웹 서비스를 기획·개발하여 최우수상 수상',
                     fileType: 'image',
-                    image: '',
+                    image: createDemoCertificateImage('단국대 SW·AI 해커톤 최우수상', '단국대학교 SW중심대학사업단', '김단국 (소프트웨어학과)', '2025년 11월', '#003876'),
                     pdfData: ''
                 },
                 {
@@ -1317,9 +1364,31 @@ ${transcript}
                     type: '수료증·비교과',
                     date: '2024-08',
                     issuer: '단국대학교 미래교육혁신원',
-                    memo: '실전 공공데이터 전처리 및 시각화 프로젝트 40시간 이수 완료',
+                    memo: '실전 공공데이터 전처리 및 Python 시각화 프로젝트 40시간 이수 완료',
                     fileType: 'image',
-                    image: '',
+                    image: createDemoCertificateImage('데이터 분석 부트캠프 수료증', '단국대학교 미래교육혁신원', '김단국 (소프트웨어학과)', '2024년 8월', '#0F766E'),
+                    pdfData: ''
+                },
+                {
+                    id: 'cert-demo-3',
+                    title: 'CTL Membership AI 역량 공모전 우수상',
+                    type: '상장·수상',
+                    date: '2026-12',
+                    issuer: '단국대학교 교수학습개발센터',
+                    memo: '생성형 AI 기반 학사·진로 문제 해결 인터랙티브 웹앱 출품 및 수상',
+                    fileType: 'image',
+                    image: createDemoCertificateImage('CTL Membership AI 역량 공모전', '단국대학교 교수학습개발센터', '김단국 (소프트웨어학과)', '2026년 12월', '#1D4ED8'),
+                    pdfData: ''
+                },
+                {
+                    id: 'cert-demo-4',
+                    title: 'TOEIC 895점 공식 성적표',
+                    type: '자격증·어학',
+                    date: '2026-02',
+                    issuer: '한국TOEIC위원회',
+                    memo: '글로벌 기술 문서 독해 및 영어 면접 대비를 위해 3개월 집중 학습 후 달성',
+                    fileType: 'image',
+                    image: createDemoCertificateImage('TOEIC 895점 성적 인증서', '한국TOEIC위원회 (YBM)', '김단국 (32221234)', '2026년 2월', '#334155'),
                     pdfData: ''
                 }
             ];
@@ -1330,48 +1399,72 @@ ${transcript}
                     grade: '1학년',
                     category: '전공·실험·학습',
                     date: '2023-06-15',
-                    title: '기초 프로그래밍 팀 과제 코드 리뷰 문화 도입',
-                    situation: '1학년 첫 팀 프로젝트에서 팀원 간 코딩 스타일이 달라 병합 시 오류가 반복 발생함.',
-                    action: '주 2회 15분 코드 리뷰 체크리스트를 제안하고 공통 폴더 구조를 정리해 공유함.',
-                    result: '마감 직전 통합 오류를 없애고 분반 최우수 발표 팀으로 선정됨.',
+                    title: '기초 프로그래밍 팀 과제 코드 리뷰 체크리스트 도입',
+                    situation: '1학년 첫 팀 프로젝트에서 팀원 4명의 변수명과 파일 구조가 달라 마감 전 병합 시 컴파일 오류가 15건 이상 반복 발생함.',
+                    action: '주 2회 15분 코드 리뷰 체크리스트를 직접 작성해 제안하고, 공통 폴더 규칙과 주석 가이드를 노션에 정리해 팀원들과 공유함.',
+                    result: '마감 직전 통합 오류를 0건으로 줄여 예정보다 하루 일찍 제출했고, 분반 최우수 발표 팀으로 선정됨.',
                     skills: ['협업', '문제해결', '문서화'],
                     linkedCertId: ''
                 },
                 {
                     id: 'exp-demo-2',
                     grade: '2학년',
+                    category: '전공·실험·학습',
+                    date: '2024-05-22',
+                    title: '자료구조 스터디 운영 및 알고리즘 백준 150문제 완주',
+                    situation: '전공 핵심 과목인 자료구조와 알고리즘 이해도를 높이기 위해 혼자 공부할 때보다 꾸준한 학습 페이스가 필요했음.',
+                    action: '동기 5명과 주 3회 아침 스터디를 개설하고, 매주 시간복잡도 개선 사례 1가지씩 발표하는 규칙을 운영함.',
+                    result: '전공 과목 A+ 성적을 달성했고 스터디원 전원 목표 코딩 테스트 기초 과정을 완주함.',
+                    skills: ['자기주도학습', '꾸준함', '지식공유'],
+                    linkedCertId: ''
+                },
+                {
+                    id: 'exp-demo-3',
+                    grade: '2학년',
                     category: '대외활동·공모전',
                     date: '2024-08-20',
-                    title: '교내 비교과 데이터 분석 프로젝트 완수',
-                    situation: '비전공 팀원들과 함께 캠퍼스 시설 이용 데이터를 분석해 개선안을 도출해야 했음.',
-                    action: '데이터 정제 역할을 맡고 팀원들이 이해하기 쉬운 시각화 대시보드 초안을 제작함.',
-                    result: '40시간 교육 과정을 전원 수료하고 우수 프로젝트 발표를 성공적으로 마침.',
+                    title: '교내 비교과 데이터 분석 프로젝트로 캠퍼스 셔틀 혼잡도 개선안 도출',
+                    situation: '비전공 팀원들과 함께 교내 셔틀버스 탑승 대기 데이터를 분석해 배차 개선안을 도출해야 했으나 데이터 결측치가 많아 분석이 지연됨.',
+                    action: '데이터 전처리 자동화 스크립트를 작성해 1만 건의 로그를 정제하고, 팀원들이 한눈에 이해할 수 있는 시간대별 히트맵 대시보드를 제작함.',
+                    result: '40시간 교육 과정을 전원 수료하고 우수 프로젝트 발표 1위로 선정되어 수료증을 취득함.',
                     skills: ['데이터분석', '소통', '실행력'],
                     linkedCertId: 'cert-demo-2'
                 },
                 {
-                    id: 'exp-demo-3',
+                    id: 'exp-demo-4',
                     grade: '3학년',
                     category: '팀플·프로젝트',
                     date: '2025-11-18',
-                    title: '단국대 SW·AI 해커톤 최우수상 수상',
-                    situation: '제한된 24시간 내에 대학생들의 기록 분실 문제를 해결할 실제 작동 프로토타입을 구현해야 했음.',
-                    action: '핵심 기능을 대화형 기록·증빙 보관·타임라인 3가지로 좁히고 밤샘 개발 일정을 조율함.',
-                    result: '심사위원단으로부터 높은 실용성을 인정받아 최우수상을 수상함.',
+                    title: '단국대 SW·AI 해커톤 최우수상 수상 (기록 자동화 웹 서비스)',
+                    situation: '제한된 24시간 내에 대학생들의 활동 기록 분실 문제를 해결할 실제 작동 프로토타입을 구현해야 했으나 기능 범위가 넓어 일정 초과 위기를 겪음.',
+                    action: '핵심 기능을 대화형 기록·증빙 자동 인식·타임라인 3가지로 과감히 좁히고, 4시간 단위 마일스톤을 세워 밤샘 개발 일정을 조율함.',
+                    result: '발표 현장에서 라이브 데모를 완벽히 시연해 심사위원단으로부터 높은 실용성을 인정받아 최우수상을 수상함.',
                     skills: ['기획력', '일정조율', '프로토타이핑'],
                     linkedCertId: 'cert-demo-1'
                 },
                 {
-                    id: 'exp-demo-4',
+                    id: 'exp-demo-5',
+                    grade: '3학년',
+                    category: '아르바이트·인턴',
+                    date: '2026-01-30',
+                    title: 'IT 스타트업 동계 현장실습 QA 자동화 및 고객 VOC 분류 개선',
+                    situation: '동계 인턴십 기간 동안 매일 수십 건씩 들어오는 사용자 오류 제보를 수작업으로 분류하느라 개발팀 전달이 반나절씩 지연됨.',
+                    action: '오류 유형별 태그 기준표와 재현 스텝 템플릿을 표준화하여 제보 접수 후 30분 이내에 담당 개발자에게 할당되도록 프로세스를 개선함.',
+                    result: '버그 평균 대응 시간을 45% 단축했고, 인턴십 종료 시 우수 실습생 추천서를 받음.',
+                    skills: ['프로세스개선', '고객관점', '책임감'],
+                    linkedCertId: ''
+                },
+                {
+                    id: 'exp-demo-6',
                     grade: '4학년',
                     category: '고민·마음정리',
                     date: todayStr,
-                    title: '졸업 전 4년 경험 포트폴리오 구조화 및 직무 방향 설정',
-                    situation: '취업 준비를 앞두고 흩어진 활동 내역을 직무 역량 중심으로 재정리할 필요가 있었음.',
-                    action: '1~4학년 타임라인을 점검하며 공통 강점인 문제 구조화와 협업 조율 사례를 선별함.',
-                    result: '지원 직무에 맞춘 핵심 에피소드 4건과 증빙 자료 세트를 완성함.',
+                    title: '졸업 전 4년 경험 포트폴리오 구조화 및 직무 방향 확립',
+                    situation: '상반기 공채 지원을 앞두고 1~3학년 동안 쌓인 활동 내역이 흩어져 있어 나만의 핵심 강점을 한 문장으로 설명하기 어려웠음.',
+                    action: '4년간의 경험 타임라인과 증빙 자료를 재점검하며 공통적으로 나타난 강점(현장 문제 구조화·데이터 기반 실행력) 중심의 대표 에피소드 4건을 선별함.',
+                    result: '지원 직무에 맞춘 자기소개서 초안과 면접 답변 세트를 완성해 서류 지원 준비를 마침.',
                     skills: ['자기성찰', '목표설정', '커리어설계'],
-                    linkedCertId: ''
+                    linkedCertId: 'cert-demo-3'
                 }
             ];
 
@@ -1388,15 +1481,29 @@ ${transcript}
                 },
                 {
                     role: 'user',
-                    text: '오늘 해커톤에서 팀원들 의견이 갈렸는데 내가 핵심 기능 3개로 좁혀서 밤새 구현한 덕분에 최우수상을 받았어!',
+                    text: '오늘 해커톤에서 팀원들 의견이 갈려서 기능 욕심을 내다가 일정이 밀릴 뻔했어.',
                     dateLabel: formatDateLabel(now),
                     time: formatTime(now)
                 },
                 {
                     role: 'assistant',
                     text: chatTone === 'casual'
-                        ? '와, 짧은 시간 안에 의견까지 조율하면서 끝까지 결과물을 만들어낸 건 정말 대단한 성취야!\n그때 팀원들을 설득하기 위해 네가 가장 먼저 보여준 기준이나 행동은 무엇이었어?'
-                        : '짧은 시간 안에 의견까지 조율하시면서 끝까지 결과물을 완성하신 건 정말 값진 성취예요!\n그때 팀원들을 설득하기 위해 본인이 가장 먼저 제시한 기준이나 행동은 무엇이었나요?',
+                        ? '짧은 해커톤에서는 기능 욕심이 나기 쉬운데, 거기서 일정 리스크를 먼저 캐치한 게 진짜 중요했어!\n그때 팀원들을 설득하기 위해 네가 가장 먼저 제안한 기준은 무엇이었어?'
+                        : '짧은 해커톤에서는 기능 욕심이 나기 쉬운데, 거기서 일정 리스크를 먼저 포착하신 점이 정말 중요했어요!\n그때 팀원들을 설득하기 위해 본인이 가장 먼저 제안한 기준은 무엇이었나요?',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                },
+                {
+                    role: 'user',
+                    text: '사용자 입장에서 꼭 필요한 핵심 기능 3개만 남기고 4시간 단위로 체크리스트를 만들어서 밤새 구현했더니 결국 최우수상을 받았어!',
+                    dateLabel: formatDateLabel(now),
+                    time: formatTime(now)
+                },
+                {
+                    role: 'assistant',
+                    text: chatTone === 'casual'
+                        ? '와, 우선순위를 명확히 좁히고 4시간 단위 실행 계획까지 세워서 최우수상까지 연결한 건 자소서 핵심 에피소드로 딱이야!\n위쪽 [지금 대화 경험 카드로 저장] 버튼을 누르면 바로 STAR 카드로 정리해 줄게.'
+                        : '우선순위를 명확히 좁히고 4시간 단위 실행 계획까지 세워 최우수상이라는 결과로 연결하신 건 자기소개서 핵심 에피소드로 정말 훌륭해요!\n상단의 [지금 대화 경험 카드로 저장] 버튼을 누르시면 바로 STAR 카드로 정리해 드릴게요.',
                     dateLabel: formatDateLabel(now),
                     time: formatTime(now)
                 }
@@ -1406,7 +1513,7 @@ ${transcript}
             renderChatMessages();
             renderVault();
             renderArchive();
-            showToast('1~4학년 예시 데이터와 상장·대화를 채웠습니다');
+            showToast('1~4학년 경험 6건과 상장 이미지 4건을 채웠습니다');
         }
 
         async function handleCertFileUpload(e) {
