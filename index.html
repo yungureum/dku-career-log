@@ -81,9 +81,12 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <!-- Sample Demo Loader Button -->
+                <!-- Sample Demo Loader & Reset Buttons -->
                 <button type="button" onclick="loadSampleDemoData()" class="hidden sm:inline-flex items-center px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-brand-tint hover:text-brand-navy hover:border-brand-navy/30 text-xs font-semibold text-slate-600 transition cursor-pointer shrink-0">
                     예시 데이터 채우기
+                </button>
+                <button type="button" onclick="openResetConfirmModal()" class="hidden sm:inline-flex items-center px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-semibold text-slate-500 transition cursor-pointer shrink-0">
+                    초기화
                 </button>
 
                 <!-- 3 Main Navigation Tabs -->
@@ -139,6 +142,9 @@
                     </button>
                     <button type="button" onclick="loadSampleDemoData()" class="sm:hidden h-10 text-xs font-semibold text-brand-navy bg-brand-tint rounded-xl px-3 transition cursor-pointer">
                         예시 보기
+                    </button>
+                    <button type="button" onclick="openResetConfirmModal()" class="sm:hidden h-10 text-xs font-semibold text-red-600 bg-red-50 rounded-xl px-3 transition cursor-pointer">
+                        초기화
                     </button>
                 </div>
 
@@ -258,10 +264,23 @@
 
                 <!-- Right: Stored Certificates List (7 cols) -->
                 <div class="lg:col-span-7 space-y-4">
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 flex items-center justify-between gap-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-                        <h3 class="text-base font-bold text-slate-800">보관된 증빙 목록</h3>
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                        <div class="flex items-center gap-2.5">
+                            <h3 class="text-base font-bold text-slate-800">보관된 증빙 목록</h3>
+                            <button type="button" id="vaultSelectModeBtn" onclick="toggleVaultSelectMode()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-600 transition cursor-pointer">
+                                선택 삭제
+                            </button>
+                        </div>
+                        <div id="vaultBulkActions" class="hidden flex items-center gap-2">
+                            <button type="button" onclick="toggleSelectAllVault()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer">
+                                전체 선택
+                            </button>
+                            <button type="button" onclick="deleteSelectedCertificates()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+                                선택 삭제 (<span id="vaultSelectedCount">0</span>)
+                            </button>
+                        </div>
                         <input id="vaultSearchInput" type="text" oninput="renderVault()" placeholder="상장명, 기관 검색..."
-                            class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm w-44 sm:w-60 focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
+                            class="h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm w-44 sm:w-56 focus:bg-white focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 transition">
                     </div>
                     <div id="vaultList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <!-- Rendered via JS -->
@@ -292,12 +311,24 @@
                     <button type="button" onclick="openExpModal()" class="h-10 px-3.5 bg-slate-100 hover:bg-slate-200/70 rounded-xl text-sm font-medium text-slate-700 transition cursor-pointer">
                         + 직접 경험 추가
                     </button>
+                    <button type="button" id="expSelectModeBtn" onclick="toggleExpSelectMode()" class="h-10 px-3.5 bg-slate-100 hover:bg-slate-200/70 rounded-xl text-sm font-medium text-slate-700 transition cursor-pointer">
+                        선택 삭제
+                    </button>
                     <span id="storageUsageBadge" class="h-10 inline-flex items-center text-xs text-slate-500 px-3 rounded-xl bg-slate-50 border border-slate-200/70" title="브라우저 로컬 저장공간 사용량">
                         저장공간 0.00MB / 5MB
                     </span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
+                <div id="expBulkActions" class="hidden flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleSelectAllExperiences()" class="h-10 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-600 transition cursor-pointer">
+                        현재 목록 전체 선택
+                    </button>
+                    <button type="button" onclick="deleteSelectedExperiences()" class="h-10 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition cursor-pointer">
+                        선택 항목 삭제 (<span id="expSelectedCount">0</span>)
+                    </button>
+                </div>
+
+                <div id="expDefaultExportActions" class="flex flex-wrap items-center gap-2">
                     <label class="h-10 inline-flex items-center px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-600 transition cursor-pointer">
                         백업 불러오기
                         <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
@@ -482,6 +513,26 @@
         </div>
     </div>
 
+    <!-- Reset Confirmation Modal -->
+    <div id="resetConfirmModal" onclick="if(event.target===this) closeResetConfirmModal()" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900">모든 기록을 초기화할까요?</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                대화 기록, 상장·증빙 보관함, 경험 타임라인 데이터가 모두 비워집니다. 필요한 경우 먼저 백업 파일을 저장해 주세요.
+            </p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">취소</button>
+                <button type="button" onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold cursor-pointer">전체 초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Toast -->
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEYS = {
             CHAT: 'dku_career_chat_v1',
@@ -494,6 +545,10 @@
         let experiences = [];
         let certificates = [];
         let chatTone = 'polite';
+        let isVaultSelectMode = false;
+        let selectedCertIds = new Set();
+        let isExpSelectMode = false;
+        let selectedExpIds = new Set();
         let pendingCertImageDataUrl = '';
         let pendingCertPdfDataUrl = '';
         let pendingCertFileType = 'image';
@@ -519,9 +574,38 @@
                     closeCoverLetterModal();
                     closeInterviewModal();
                     closeImageModal();
+                    closeResetConfirmModal();
                 }
             });
         });
+
+        function openResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function executeFullReset() {
+            experiences = [];
+            certificates = [];
+            chatHistory = [];
+            clearCertImage();
+
+            try {
+                localStorage.removeItem(STORAGE_KEYS.CHAT);
+                localStorage.removeItem(STORAGE_KEYS.EXPERIENCES);
+                localStorage.removeItem(STORAGE_KEYS.CERTIFICATES);
+            } catch (e) {}
+
+            initWelcomeChat();
+            renderVault();
+            renderArchive();
+            updateBadges();
+            closeResetConfirmModal();
+            showToast('모든 기록을 깨끗하게 초기화했습니다');
+        }
 
         function loadAllData() {
             try {
@@ -594,6 +678,30 @@
                 badge.classList.toggle('text-amber-600', parseFloat(mb) > 3.8);
                 badge.classList.toggle('border-amber-300', parseFloat(mb) > 3.8);
             } catch (e) {}
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function confirmResetAllData() {
+            experiences = [];
+            certificates = [];
+            selectedCertIds.clear();
+            selectedExpIds.clear();
+            isVaultSelectMode = false;
+            isExpSelectMode = false;
+            syncVaultSelectUI();
+            syncExpSelectUI();
+            closeResetConfirmModal();
+            initWelcomeChat();
+            renderVault();
+            renderArchive();
+            showToast('모든 기록을 깨끗하게 초기화했습니다');
         }
 
         function switchTab(tabName) {
@@ -1231,17 +1339,25 @@
                 return;
             }
 
-            list.innerHTML = filtered.map(c => `
-                <article class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-slate-300/90 transition">
+            list.innerHTML = filtered.map(c => {
+                const isSelected = selectedCertIds.has(c.id);
+                return `
+                <article onclick="${isVaultSelectMode ? `toggleCertSelection('${c.id}')` : ''}"
+                    class="relative bg-white rounded-2xl border ${isSelected ? 'border-brand-navy ring-2 ring-brand-navy/15' : 'border-slate-200/90'} overflow-hidden flex flex-col justify-between shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-slate-300/90 transition ${isVaultSelectMode ? 'cursor-pointer' : ''}">
+                    ${isVaultSelectMode ? `
+                        <label onclick="event.stopPropagation()" class="absolute top-3 right-3 z-20 inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/95 border border-slate-300 shadow-xs cursor-pointer">
+                            <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleCertSelection('${c.id}')" class="w-4 h-4 accent-[#003876] cursor-pointer">
+                        </label>
+                    ` : ''}
                     <div>
                         ${c.image ? `
-                            <div onclick="openProofPreview('${c.id}')" class="relative h-40 bg-slate-100 overflow-hidden cursor-pointer border-b border-slate-100">
+                            <div onclick="${isVaultSelectMode ? '' : `openProofPreview('${c.id}')`}" class="relative h-40 bg-slate-100 overflow-hidden cursor-pointer border-b border-slate-100">
                                 <img src="${c.image}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
                                 ${c.fileType === 'pdf' ? `<span class="absolute top-2.5 left-2.5 bg-brand-navy text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-xs">PDF</span>` : ''}
                             </div>
                         ` : ''}
                         <div class="p-4 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2 ${isVaultSelectMode && !c.image ? 'pr-8' : ''}">
                                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-brand-tint text-brand-navy">${escapeHtml(c.type)}</span>
                                 <span class="text-xs text-slate-400">${escapeHtml(c.date)}</span>
                             </div>
@@ -1250,7 +1366,7 @@
                             ${c.memo ? `<p class="text-sm text-slate-600 leading-relaxed pt-1">${escapeHtml(c.memo)}</p>` : ''}
                         </div>
                     </div>
-                    <div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div onclick="event.stopPropagation()" class="px-4 py-3 border-t border-slate-100 flex items-center justify-between gap-2">
                         <button type="button" onclick="createExperienceFromCert('${c.id}')" class="text-xs sm:text-sm font-semibold text-brand-navy hover:underline cursor-pointer">
                             + 경험 카드 만들기
                         </button>
@@ -1260,7 +1376,70 @@
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `}).join('');
+        }
+
+        function toggleVaultSelectMode() {
+            isVaultSelectMode = !isVaultSelectMode;
+            if (!isVaultSelectMode) selectedCertIds.clear();
+            syncVaultSelectUI();
+            renderVault();
+        }
+
+        function syncVaultSelectUI() {
+            const btn = document.getElementById('vaultSelectModeBtn');
+            const bulk = document.getElementById('vaultBulkActions');
+            const countEl = document.getElementById('vaultSelectedCount');
+            if (!btn || !bulk) return;
+            btn.textContent = isVaultSelectMode ? '선택 취소' : '선택 삭제';
+            btn.classList.toggle('bg-brand-tint', isVaultSelectMode);
+            btn.classList.toggle('text-brand-navy', isVaultSelectMode);
+            bulk.classList.toggle('hidden', !isVaultSelectMode);
+            if (countEl) countEl.textContent = selectedCertIds.size;
+        }
+
+        function toggleCertSelection(certId) {
+            if (selectedCertIds.has(certId)) {
+                selectedCertIds.delete(certId);
+            } else {
+                selectedCertIds.add(certId);
+            }
+            syncVaultSelectUI();
+            renderVault();
+        }
+
+        function toggleSelectAllVault() {
+            const query = (document.getElementById('vaultSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = certificates.filter(c =>
+                c.title.toLowerCase().includes(query) ||
+                (c.issuer || '').toLowerCase().includes(query) ||
+                (c.memo || '').toLowerCase().includes(query)
+            );
+            const allSelected = filtered.length > 0 && filtered.every(c => selectedCertIds.has(c.id));
+            if (allSelected) {
+                filtered.forEach(c => selectedCertIds.delete(c.id));
+            } else {
+                filtered.forEach(c => selectedCertIds.add(c.id));
+            }
+            syncVaultSelectUI();
+            renderVault();
+        }
+
+        function deleteSelectedCertificates() {
+            if (selectedCertIds.size === 0) {
+                showToast('삭제할 상장·증빙을 먼저 선택해주세요');
+                return;
+            }
+            const deletedCount = selectedCertIds.size;
+            certificates = certificates.filter(c => !selectedCertIds.has(c.id));
+            experiences = experiences.map(exp => selectedCertIds.has(exp.linkedCertId) ? { ...exp, linkedCertId: '' } : exp);
+            selectedCertIds.clear();
+            isVaultSelectMode = false;
+            syncVaultSelectUI();
+            persistData();
+            renderVault();
+            renderArchive();
+            showToast(`선택한 상장·증빙 ${deletedCount}건을 삭제했습니다`);
         }
 
         function openProofPreview(certId) {
@@ -1435,9 +1614,73 @@
 
         function deleteExperience(id) {
             experiences = experiences.filter(exp => exp.id !== id);
+            selectedExpIds.delete(id);
+            syncExpSelectUI();
             persistData();
             renderArchive();
             showToast('경험 카드가 삭제되었습니다');
+        }
+
+        function toggleExpSelectMode() {
+            isExpSelectMode = !isExpSelectMode;
+            if (!isExpSelectMode) selectedExpIds.clear();
+            syncExpSelectUI();
+            renderArchive();
+        }
+
+        function syncExpSelectUI() {
+            const btn = document.getElementById('expSelectModeBtn');
+            const bulk = document.getElementById('expBulkActions');
+            const exportBar = document.getElementById('expDefaultExportActions');
+            const countEl = document.getElementById('expSelectedCount');
+            if (!btn || !bulk) return;
+            btn.textContent = isExpSelectMode ? '선택 취소' : '선택 삭제';
+            btn.classList.toggle('bg-brand-tint', isExpSelectMode);
+            btn.classList.toggle('text-brand-navy', isExpSelectMode);
+            btn.classList.toggle('font-semibold', isExpSelectMode);
+            bulk.classList.toggle('hidden', !isExpSelectMode);
+            if (exportBar) exportBar.classList.toggle('hidden', isExpSelectMode);
+            if (countEl) countEl.textContent = selectedExpIds.size;
+        }
+
+        function toggleExpSelection(expId) {
+            if (selectedExpIds.has(expId)) {
+                selectedExpIds.delete(expId);
+            } else {
+                selectedExpIds.add(expId);
+            }
+            syncExpSelectUI();
+            renderArchive();
+        }
+
+        function toggleSelectAllExperiences() {
+            const filterGrade = document.getElementById('filterGrade').value;
+            const visibleList = filterGrade === 'ALL'
+                ? experiences
+                : experiences.filter(exp => exp.grade === filterGrade);
+            const allSelected = visibleList.length > 0 && visibleList.every(exp => selectedExpIds.has(exp.id));
+            if (allSelected) {
+                visibleList.forEach(exp => selectedExpIds.delete(exp.id));
+            } else {
+                visibleList.forEach(exp => selectedExpIds.add(exp.id));
+            }
+            syncExpSelectUI();
+            renderArchive();
+        }
+
+        function deleteSelectedExperiences() {
+            if (selectedExpIds.size === 0) {
+                showToast('삭제할 경험 카드를 먼저 선택해주세요');
+                return;
+            }
+            const deletedCount = selectedExpIds.size;
+            experiences = experiences.filter(exp => !selectedExpIds.has(exp.id));
+            selectedExpIds.clear();
+            isExpSelectMode = false;
+            syncExpSelectUI();
+            persistData();
+            renderArchive();
+            showToast(`선택한 경험 카드 ${deletedCount}건을 삭제했습니다`);
         }
 
         function getGradeOrder(grade) {
@@ -1487,6 +1730,7 @@
             let currentGradeGroup = '';
             const timelineItemsHtml = filtered.map(exp => {
                 const linkedCert = exp.linkedCertId ? certificates.find(c => c.id === exp.linkedCertId) : null;
+                const isSelected = selectedExpIds.has(exp.id);
                 let gradeHeaderHtml = '';
 
                 if (sortOrder === 'CHRONOLOGICAL' && exp.grade !== currentGradeGroup) {
@@ -1512,15 +1756,21 @@
                         <span class="absolute left-[7px] top-6 w-2.5 h-2.5 rounded-full bg-white border-2 border-brand-navy z-10"></span>
 
                         <!-- Timeline Entry Card -->
-                        <article class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-slate-300/90 transition">
+                        <article onclick="${isExpSelectMode ? `toggleExpSelection('${exp.id}')` : ''}"
+                            class="bg-white rounded-2xl border ${isSelected ? 'border-brand-navy ring-2 ring-brand-navy/15' : 'border-slate-200/90'} p-5 sm:p-6 space-y-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-slate-300/90 transition ${isExpSelectMode ? 'cursor-pointer' : ''}">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
+                                    ${isExpSelectMode ? `
+                                        <label onclick="event.stopPropagation()" class="inline-flex items-center justify-center mr-1 cursor-pointer">
+                                            <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleExpSelection('${exp.id}')" class="w-4 h-4 accent-[#003876] cursor-pointer">
+                                        </label>
+                                    ` : ''}
                                     <span class="text-xs font-bold text-brand-navy bg-brand-tint px-2.5 py-1 rounded-md">${escapeHtml(exp.date || '날짜 미지정')}</span>
                                     <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">${escapeHtml(exp.grade)}</span>
                                     <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">${escapeHtml(exp.category)}</span>
                                     ${linkedCert ? `<span class="text-xs font-medium px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70">증빙 연결: ${escapeHtml(linkedCert.title)}</span>` : ''}
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2">
+                                <div onclick="event.stopPropagation()" class="flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="openCoverLetterModal('${exp.id}')" class="text-xs sm:text-sm font-semibold text-brand-navy bg-brand-tint hover:bg-blue-100/70 px-3 py-1.5 rounded-lg transition cursor-pointer">
                                         자소서 500자 초안
                                     </button>
